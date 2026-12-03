@@ -2,10 +2,11 @@
 FROM hugomods/hugo:exts-0.147.3
 
 WORKDIR /src
+ENV HUGO_ENABLEGITINFO=false
 
 # Copy package files first for better caching
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 
 # Copy the rest of the application
 COPY . .

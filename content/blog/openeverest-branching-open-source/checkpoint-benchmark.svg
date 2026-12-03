@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Checkpoint creation and rollback outage benchmark</title>
+  <desc id="desc">Stacked horizontal bars compare checkpoint creation time and client outage for PostgreSQL and MariaDB in idle and busy workloads. Checkpoints take 2.19 to 7.11 seconds and client outages take 17.74 to 26.98 seconds.</desc>
+  <defs>
+    <style>
+      .title { font: 700 32px Inter, Arial, sans-serif; fill: #00162B; }
+      .subtitle { font: 400 17px Inter, Arial, sans-serif; fill: #526274; }
+      .axis { font: 400 14px Inter, Arial, sans-serif; fill: #64748B; }
+      .row-title { font: 700 18px Inter, Arial, sans-serif; fill: #00162B; }
+      .row-subtitle { font: 400 14px Inter, Arial, sans-serif; fill: #64748B; }
+      .inside { font: 700 15px Inter, Arial, sans-serif; fill: #FFFFFF; }
+      .total { font: 700 15px Inter, Arial, sans-serif; fill: #263B54; }
+      .legend { font: 600 15px Inter, Arial, sans-serif; fill: #40516A; }
+      .note { font: 400 14px Inter, Arial, sans-serif; fill: #64748B; }
+      .impact { font: 700 14px Inter, Arial, sans-serif; fill: #176B50; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="660" rx="28" fill="#F7F9FF"/>
+  <text x="60" y="58" class="title">Checkpoint creation is fast; rollback is the restart window</text>
+  <text x="60" y="88" class="subtitle">Five-run medians. Horizontal bars stack restore-point creation and client reconnect outage.</text>
+
+  <rect x="650" y="118" width="18" height="18" rx="4" fill="#7790DE"/>
+  <text x="677" y="133" class="legend">Create checkpoint</text>
+  <rect x="842" y="118" width="18" height="18" rx="4" fill="#E47D52"/>
+  <text x="869" y="133" class="legend">Client outage during rollback</text>
+
+  <line x1="340" y1="166" x2="340" y2="530" stroke="#BCC8D8" stroke-width="1.5"/>
+  <g stroke="#DDE3EC" stroke-width="1" stroke-dasharray="5 6">
+    <line x1="460" y1="166" x2="460" y2="530"/>
+    <line x1="580" y1="166" x2="580" y2="530"/>
+    <line x1="700" y1="166" x2="700" y2="530"/>
+    <line x1="820" y1="166" x2="820" y2="530"/>
+    <line x1="940" y1="166" x2="940" y2="530"/>
+    <line x1="1060" y1="166" x2="1060" y2="530"/>
+  </g>
+  <g class="axis" text-anchor="middle">
+    <text x="340" y="556">0s</text>
+    <text x="460" y="556">5s</text>
+    <text x="580" y="556">10s</text>
+    <text x="700" y="556">15s</text>
+    <text x="820" y="556">20s</text>
+    <text x="940" y="556">25s</text>
+    <text x="1060" y="556">30s</text>
+  </g>
+
+  <g>
+    <text x="60" y="214" class="row-title">PostgreSQL</text>
+    <text x="60" y="238" class="row-subtitle">Idle • 2 nodes</text>
+    <rect x="340" y="196" width="150" height="48" rx="8" fill="#7790DE"/>
+    <rect x="490" y="196" width="426" height="48" fill="#E47D52"/>
+    <text x="415" y="227" text-anchor="middle" class="inside">6.23s</text>
+    <text x="703" y="227" text-anchor="middle" class="inside">17.74s</text>
+    <text x="930" y="227" class="total">23.97s</text>
+  </g>
+
+  <g>
+    <text x="60" y="306" class="row-title">PostgreSQL</text>
+    <text x="60" y="330" class="row-subtitle">Busy • about 600 TPS</text>
+    <rect x="340" y="288" width="171" height="48" rx="8" fill="#7790DE"/>
+    <rect x="511" y="288" width="462" height="48" fill="#E47D52"/>
+    <text x="425" y="319" text-anchor="middle" class="inside">7.11s</text>
+    <text x="742" y="319" text-anchor="middle" class="inside">19.25s</text>
+    <text x="987" y="319" class="total">26.36s</text>
+  </g>
+
+  <g>
+    <text x="60" y="398" class="row-title">MariaDB</text>
+    <text x="60" y="422" class="row-subtitle">Idle • standalone</text>
+    <rect x="340" y="380" width="53" height="48" rx="8" fill="#7790DE"/>
+    <rect x="393" y="380" width="591" height="48" fill="#E47D52"/>
+    <text x="366.5" y="411" text-anchor="middle" class="inside">2.19</text>
+    <text x="688.5" y="411" text-anchor="middle" class="inside">24.61s</text>
+    <text x="998" y="411" class="total">26.80s</text>
+  </g>
+
+  <g>
+    <text x="60" y="490" class="row-title">MariaDB</text>
+    <text x="60" y="514" class="row-subtitle">Busy • about 170–180 TPS</text>
+    <rect x="340" y="472" width="53" height="48" rx="8" fill="#7790DE"/>
+    <rect x="393" y="472" width="648" height="48" fill="#E47D52"/>
+    <text x="366.5" y="503" text-anchor="middle" class="inside">2.20</text>
+    <text x="717" y="503" text-anchor="middle" class="inside">26.98s</text>
+    <text x="1055" y="503" class="total">29.18s</text>
+  </g>
+
+  <rect x="60" y="580" width="1080" height="48" rx="12" fill="#FFFFFF" stroke="#D9E1EE"/>
+  <text x="84" y="609" class="impact">Checkpoint load impact: PostgreSQL −3.6% median TPS • MariaDB +0.2% median TPS</text>
+  <text x="1116" y="604" text-anchor="end" class="note">An immediate rollback is shown.</text>
+  <text x="1116" y="622" text-anchor="end" class="note">Real work normally occurs between the phases.</text>
+</svg>

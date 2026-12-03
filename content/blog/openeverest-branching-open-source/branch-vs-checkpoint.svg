@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Database branch compared with checkpoint and rollback</title>
+  <desc id="desc">A branch curves away from the source into an isolated lane while the source continues. A checkpoint keeps work on the source, then a rollback returns to the saved point and discards later writes.</desc>
+  <style>
+    @keyframes drawBranch {
+      0%, 8% { stroke-dashoffset: 1; }
+      28%, 100% { stroke-dashoffset: 0; }
+    }
+    @keyframes showBranch {
+      0%, 7% { opacity: 0; transform: scale(.4); }
+      11%, 100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes drawRisk {
+      0%, 34% { stroke-dashoffset: 1; opacity: 1; }
+      58% { stroke-dashoffset: 0; opacity: 1; }
+      88%, 100% { stroke-dashoffset: 1; opacity: 0; }
+    }
+    @keyframes showRisk {
+      0%, 42% { opacity: 0; }
+      48%, 74% { opacity: 1; }
+      84%, 100% { opacity: 0; }
+    }
+    @keyframes drawRollback {
+      0%, 61% { stroke-dashoffset: 1; }
+      80%, 100% { stroke-dashoffset: 0; }
+    }
+    @keyframes showRestore {
+      0%, 66% { opacity: 0; transform: scale(.4); }
+      72%, 96% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1); }
+    }
+    @keyframes pulse {
+      0%, 72%, 100% { opacity: 0; transform: scale(1); }
+      75% { opacity: .55; transform: scale(1); }
+      86% { opacity: 0; transform: scale(2.6); }
+    }
+    .branch-path {
+      animation: drawBranch 10s ease-in-out infinite;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    .branch-point {
+      animation: showBranch 10s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .risk-path {
+      animation: drawRisk 10s ease-in-out infinite;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    .risk-result {
+      animation: showRisk 10s ease-in-out infinite;
+    }
+    .rollback-path {
+      animation: drawRollback 10s ease-in-out infinite;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    .restore-result {
+      animation: showRestore 10s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .pulse {
+      animation: pulse 10s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; }
+      .branch-path, .risk-path, .rollback-path { stroke-dashoffset: 0; }
+      .risk-result, .restore-result, .branch-point { opacity: 1; }
+      .pulse { opacity: 0; }
+    }
+  </style>
+
+  <rect width="960" height="360" fill="#FFFFFF"/>
+
+  <g>
+    <text x="50" y="52" font-size="15" font-weight="700" letter-spacing="1.6" fill="#7790DE">BRANCH</text>
+    <text x="50" y="76" font-size="14" fill="#6B7280">Work moves to an isolated lane. The source keeps moving.</text>
+    <line x1="50" y1="150" x2="910" y2="150" stroke="#161641" stroke-width="4" stroke-linecap="round"/>
+    <text x="50" y="180" font-size="14" font-weight="700" fill="#161641">source</text>
+    <circle cx="250" cy="150" r="7" fill="#FFFFFF" stroke="#161641" stroke-width="3"/>
+    <path d="M250 150 C315 150 315 100 382 100 L820 100" pathLength="1" fill="none" stroke="#7790DE" stroke-width="4" stroke-linecap="round" class="branch-path"/>
+    <circle cx="250" cy="150" r="8" fill="#7790DE" class="branch-point"/>
+    <text x="395" y="128" font-size="14" font-weight="700" fill="#7790DE">isolated branch</text>
+    <g class="branch-point">
+      <circle cx="820" cy="100" r="15" fill="#22A06B"/>
+      <text x="820" y="106" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">✓</text>
+    </g>
+    <text x="820" y="132" font-size="13" fill="#6B7280" text-anchor="middle">keep or delete</text>
+  </g>
+
+  <line x1="50" y1="205" x2="910" y2="205" stroke="#E5E7EB"/>
+
+  <g>
+    <text x="50" y="240" font-size="15" font-weight="700" letter-spacing="1.6" fill="#D65C45">CHECKPOINT</text>
+    <text x="50" y="264" font-size="14" fill="#6B7280">Work stays on the source. Rollback removes everything after the saved point.</text>
+    <line x1="50" y1="305" x2="910" y2="305" stroke="#161641" stroke-width="4" stroke-linecap="round"/>
+    <text x="50" y="335" font-size="14" font-weight="700" fill="#161641">same source</text>
+    <circle cx="300" cy="305" r="13" fill="#FFFFFF" stroke="#7790DE" stroke-width="3"/>
+    <circle cx="300" cy="305" r="5" fill="#7790DE"/>
+    <text x="300" y="285" font-size="13" font-weight="700" fill="#7790DE" text-anchor="middle">saved point</text>
+    <path d="M300 305H700" pathLength="1" fill="none" stroke="#E5484D" stroke-width="4" stroke-linecap="round" class="risk-path"/>
+    <g class="risk-result">
+      <circle cx="700" cy="305" r="15" fill="#E5484D"/>
+      <text x="700" y="311" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">!</text>
+      <text x="700" y="335" font-size="13" fill="#E5484D" text-anchor="middle">rollback</text>
+    </g>
+    <path d="M700 305 C620 364 390 364 300 305" pathLength="1" fill="none" stroke="#7790DE" stroke-width="4" stroke-linecap="round" class="rollback-path"/>
+    <circle cx="300" cy="305" r="13" fill="none" stroke="#7790DE" stroke-width="2" class="pulse"/>
+    <g class="restore-result">
+      <circle cx="825" cy="305" r="15" fill="#22A06B"/>
+      <text x="825" y="311" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">✓</text>
+      <text x="825" y="282" font-size="13" fill="#22A06B" text-anchor="middle">saved state restored</text>
+    </g>
+  </g>
+</svg>
