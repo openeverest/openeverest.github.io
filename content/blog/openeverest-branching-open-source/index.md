@@ -61,6 +61,8 @@ The [OpenEverest branching plugin](https://github.com/solanicaio/plugin-branchin
 
 Opening the plugin makes room for contributions where this feature grows fastest: more database providers, more storage backends, stronger recovery semantics, and better automation around migrations and agents.
 
+Read the [Branching Plugin documentation](https://solanica.io/docs/extensions/plugin-branching/overview) for installation, supported providers, storage requirements, Kubernetes resources, and API examples.
+
 ![A side-by-side diagram showing an isolated database branch and an in-place checkpoint with rollback](branch-vs-checkpoint.svg)
 
 *A branch isolates new work on another Instance. A checkpoint keeps the same Instance and preserves a destructive rollback path.*
@@ -280,6 +282,12 @@ We want the next improvements to happen with the community. Useful contributions
 - better retention and capacity visibility;
 - automatic migration and agent workflows built on the existing CRDs;
 - recovery improvements for multi-node topologies.
+
+## More branching posts
+
+- [Database Branching for AI Agents: PostgreSQL Copies in Milliseconds, Not Minutes](https://solanica.io/blog/agentic-databases-branching/)
+- [Database Branching for Microsoft SQL Server](https://solanica.io/blog/sql-server-database-branching/)
+- [Bringing MariaDB to the Agentic World: Database Branching, Tested](https://solanica.io/blog/mariadb-database-branching/)
 
 ## Try it and help shape it
 
