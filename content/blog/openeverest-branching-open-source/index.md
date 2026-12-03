@@ -22,6 +22,10 @@ The [OpenEverest branching plugin](https://github.com/solanicaio/plugin-branchin
 
 Opening the plugin makes room for contributions where this feature grows fastest: more database providers, more storage backends, stronger recovery semantics, and better automation around migrations and agents.
 
+![A side-by-side diagram showing an isolated database branch and an in-place checkpoint with rollback](branch-vs-checkpoint.svg)
+
+*A branch isolates new work on another Instance. A checkpoint keeps the same Instance and preserves a destructive rollback path.*
+
 ## Branch and checkpoint solve different problems
 
 The plugin's UI calls a checkpoint a **restore point**. In this post, "checkpoint" means the point in time to which the whole instance can be rolled back. It is not only the PostgreSQL `CHECKPOINT` command, although PostgreSQL checkpoints are one part of the implementation.
@@ -79,6 +83,8 @@ We tested five idle and five busy checkpoint/rollback cycles for PostgreSQL and 
 The storage was OpenEBS ZFS LocalPV with copy-on-write snapshots. The busy PostgreSQL run sustained about 600 transactions per second with eight clients. The busy MariaDB run sustained about 170 to 180 transactions per second with eight threads.
 
 The table shows medians across five runs. The client outage is the period in which new database connections could not succeed.
+
+![Stacked bars comparing checkpoint creation time and rollback client outage for PostgreSQL and MariaDB](checkpoint-benchmark.svg)
 
 | Database | Workload | Create checkpoint | Rollback to accepting connections | Client outage |
 |---|---:|---:|---:|---:|
