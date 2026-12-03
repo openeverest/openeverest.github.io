@@ -14,6 +14,45 @@ tags:
 summary: Solanica is open-sourcing its OpenEverest branching plugin under Apache 2.0. Learn when to use an isolated database branch and when a checkpoint gives you a faster recovery path.
 ---
 
+<style>
+.oe-table-wrap{margin:1.6rem 0 2rem;overflow-x:auto;border:1px solid #dce3ee;border-radius:16px;background:#fff;box-shadow:0 10px 30px rgba(22,22,65,.06)}
+.oe-table{width:100%;min-width:720px;border-collapse:collapse;margin:0;font-size:14px;line-height:1.45;color:#263b54}
+.oe-table th,.oe-table td{padding:14px 18px;text-align:left;vertical-align:middle;border-bottom:1px solid #e7ebf2}
+.oe-table thead th{color:#fff;font-weight:700}
+.oe-table thead th:first-child{background:#161641}
+.oe-table thead th.oe-branch{background:#5777ca}
+.oe-table thead th.oe-checkpoint{background:#d56b49}
+.oe-table thead b{display:block;font-size:17px;line-height:1.2}
+.oe-table thead small{display:block;margin-top:3px;color:rgba(255,255,255,.78);font-size:12px;font-weight:500}
+.oe-table tbody th{width:25%;color:#526274;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#f8f9fc}
+.oe-table tbody td{background:#fff}
+.oe-table tbody tr:nth-child(even) td{background:#fbfcff}
+.oe-table tbody tr:last-child th,.oe-table tbody tr:last-child td{border-bottom:0}
+.oe-table .oe-value{font-weight:600;color:#161641}
+.oe-table .oe-soft{display:block;margin-top:2px;color:#6b7280;font-size:12px;font-weight:400}
+.oe-table .oe-yes,.oe-table .oe-no,.oe-table .oe-warn{display:inline-flex;align-items:center;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700}
+.oe-table .oe-yes{background:#e6f6ee;color:#176b50}
+.oe-table .oe-no{background:#eef2f7;color:#526274}
+.oe-table .oe-warn{background:#fff0eb;color:#a6412b}
+.oe-benchmark .oe-engine{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.oe-benchmark .oe-engine b{display:block;color:#161641;font-size:14px}
+.oe-benchmark .oe-engine small{display:block;color:#6b7280;font-size:12px}
+.oe-db{display:inline-flex;align-items:center;justify-content:center;width:42px;height:26px;border-radius:8px;color:#fff;font-size:11px;font-weight:800;letter-spacing:.03em}
+.oe-db-pg{background:#7790de}
+.oe-db-mdb{background:#22a06b}
+.oe-benchmark thead th{background:#161641}
+.oe-benchmark th:not(:first-child),.oe-benchmark td:not(:first-child){text-align:right;white-space:nowrap}
+.oe-benchmark .oe-time{font-variant-numeric:tabular-nums;font-weight:750;color:#161641}
+.oe-benchmark .oe-outage{color:#b74c31}
+.oe-load{display:inline-flex;border-radius:999px;padding:3px 9px;background:#eef2ff;color:#4b5f9b;font-size:12px;font-weight:700}
+.oe-load.oe-busy{background:#fff1eb;color:#a9573f}
+@media (max-width: 640px){
+  .oe-table-wrap{margin-left:-1rem;margin-right:-1rem;border-left:0;border-right:0;border-radius:0}
+  .oe-table{font-size:13px}
+  .oe-table th,.oe-table td{padding:12px 14px}
+}
+</style>
+
 OpenEverest gives users primitives for working safely with databases. A database branch is one of those primitives. It gives you an isolated writable copy of an existing database so you can test a migration, reproduce a bug, or let an agent work without touching the original instance.
 
 Now [Solanica](https://solanica.io) is opening up the code behind it.
@@ -32,16 +71,59 @@ The plugin's UI calls a checkpoint a **restore point**. In this post, "checkpoin
 
 A branch and a checkpoint can both start with a Kubernetes `VolumeSnapshot`. After that, they optimize for different outcomes.
 
-| | Database branch | Checkpoint and rollback |
-|---|---|---|
-| Where work runs | A new database Instance | The original Instance |
-| Isolation | Full data and compute isolation | No isolation |
-| Extra compute | Yes | No |
-| Endpoint | New endpoint | Same endpoint |
-| If a test fails | Delete the branch | Roll the original Instance back |
-| What happens to intervening writes | They remain only on the original | They are discarded |
-| Client impact on rollback | None for the original | Clients disconnect while the Instance restarts |
-| Best fit | Previews, parallel tests, risky production-like work | Schema experiments, migrations, agent work with an accepted restart window |
+<div class="oe-table-wrap">
+  <table class="oe-table" aria-label="Database branch and checkpoint comparison">
+    <thead>
+      <tr>
+        <th>Decision point</th>
+        <th class="oe-branch"><b>Database branch</b><small>Move work elsewhere</small></th>
+        <th class="oe-checkpoint"><b>Checkpoint + rollback</b><small>Keep work in place</small></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Where work runs</th>
+        <td><span class="oe-value">A new database Instance</span></td>
+        <td><span class="oe-value">The original Instance</span></td>
+      </tr>
+      <tr>
+        <th scope="row">Isolation</th>
+        <td><span class="oe-yes">Full isolation</span></td>
+        <td><span class="oe-no">No isolation</span></td>
+      </tr>
+      <tr>
+        <th scope="row">Extra compute</th>
+        <td><span class="oe-warn">Yes</span></td>
+        <td><span class="oe-yes">No</span></td>
+      </tr>
+      <tr>
+        <th scope="row">Endpoint</th>
+        <td><span class="oe-value">New endpoint</span></td>
+        <td><span class="oe-value">Same endpoint</span></td>
+      </tr>
+      <tr>
+        <th scope="row">If the test fails</th>
+        <td><span class="oe-value">Delete the branch</span><span class="oe-soft">The original never moved.</span></td>
+        <td><span class="oe-value">Roll the Instance back</span><span class="oe-soft">It restarts from the snapshot.</span></td>
+      </tr>
+      <tr>
+        <th scope="row">Later writes</th>
+        <td><span class="oe-value">Stay on the original</span></td>
+        <td><span class="oe-value">Are discarded</span></td>
+      </tr>
+      <tr>
+        <th scope="row">Client impact</th>
+        <td><span class="oe-yes">None on original</span></td>
+        <td><span class="oe-warn">Reconnects required</span></td>
+      </tr>
+      <tr>
+        <th scope="row">Best fit</th>
+        <td>Previews, parallel tests, risky production-like work</td>
+        <td>Schema experiments, migrations, bounded agent work</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
 The short version is:
 
@@ -86,12 +168,49 @@ The table shows medians across five runs. The client outage is the period in whi
 
 ![Stacked bars comparing checkpoint creation time and rollback client outage for PostgreSQL and MariaDB](checkpoint-benchmark.svg)
 
-| Database | Workload | Create checkpoint | Rollback to accepting connections | Client outage |
-|---|---:|---:|---:|---:|
-| PostgreSQL 18.7, two nodes | Idle | 6.23 s | 19.76 s | 17.74 s |
-| PostgreSQL 18.7, two nodes | Busy, about 600 TPS | 7.11 s | 22.00 s | 19.25 s |
-| MariaDB 12.3, standalone | Idle | 2.19 s | 26.04 s | 24.61 s |
-| MariaDB 12.3, standalone | Busy, about 170–180 TPS | 2.20 s | 28.93 s | 26.98 s |
+<div class="oe-table-wrap">
+  <table class="oe-table oe-benchmark" aria-label="Checkpoint and rollback benchmark results">
+    <thead>
+      <tr>
+        <th>Database</th>
+        <th>Workload</th>
+        <th>Create checkpoint</th>
+        <th>Rollback ready</th>
+        <th>Client outage</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="oe-engine"><span class="oe-db oe-db-pg">PG</span><span><b>PostgreSQL 18.7</b><small>two nodes</small></span></span></td>
+        <td><span class="oe-load">Idle</span></td>
+        <td class="oe-time">6.23 s</td>
+        <td class="oe-time">19.76 s</td>
+        <td class="oe-time oe-outage">17.74 s</td>
+      </tr>
+      <tr>
+        <td><span class="oe-engine"><span class="oe-db oe-db-pg">PG</span><span><b>PostgreSQL 18.7</b><small>two nodes</small></span></span></td>
+        <td><span class="oe-load oe-busy">Busy · ~600 TPS</span></td>
+        <td class="oe-time">7.11 s</td>
+        <td class="oe-time">22.00 s</td>
+        <td class="oe-time oe-outage">19.25 s</td>
+      </tr>
+      <tr>
+        <td><span class="oe-engine"><span class="oe-db oe-db-mdb">MDB</span><span><b>MariaDB 12.3</b><small>standalone</small></span></span></td>
+        <td><span class="oe-load">Idle</span></td>
+        <td class="oe-time">2.19 s</td>
+        <td class="oe-time">26.04 s</td>
+        <td class="oe-time oe-outage">24.61 s</td>
+      </tr>
+      <tr>
+        <td><span class="oe-engine"><span class="oe-db oe-db-mdb">MDB</span><span><b>MariaDB 12.3</b><small>standalone</small></span></span></td>
+        <td><span class="oe-load oe-busy">Busy · ~170–180 TPS</span></td>
+        <td class="oe-time">2.20 s</td>
+        <td class="oe-time">28.93 s</td>
+        <td class="oe-time oe-outage">26.98 s</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
 Creating the checkpoint did not cause an obvious throughput interruption. PostgreSQL's median TPS change during checkpoint creation was -3.6% and MariaDB's was +0.2%, both within normal run-to-run variation in this test.
 
