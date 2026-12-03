@@ -1,9 +1,12 @@
 ---
 title: "Solanica Open Sources OpenEverest Branching: Branch or Checkpoint?"
 date: 2026-12-03T12:00:00Z
-draft: true
+draft: false
 authors:
   - spron-in
+image:
+  url: branching-cover.png
+  alt: "OpenEverest - Blog - The tree is branching - you can do the same with databases on OpenEverest"
 tags:
   - OpenEverest
   - database branching
