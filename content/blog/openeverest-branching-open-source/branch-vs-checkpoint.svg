@@ -85,7 +85,7 @@
     <circle cx="250" cy="140" r="7" fill="#FFFFFF" stroke="#161641" stroke-width="3"/>
     <path d="M250 140 C315 140 315 80 382 80 L820 80" pathLength="1" fill="none" stroke="#7790DE" stroke-width="4" stroke-linecap="round" class="branch-path"/>
     <circle cx="250" cy="140" r="8" fill="#7790DE" class="branch-point"/>
-    <text x="395" y="63" font-size="14" font-weight="700" fill="#7790DE">isolated branch</text>
+    <text x="395" y="108" font-size="14" font-weight="700" fill="#7790DE">isolated branch</text>
     <g class="branch-point">
       <circle cx="820" cy="80" r="15" fill="#22A06B"/>
       <text x="820" y="86" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">✓</text>
