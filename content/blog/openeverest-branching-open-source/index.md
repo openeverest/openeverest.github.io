@@ -1,5 +1,5 @@
 ---
-title: "OpenEverest Branching Is Open Source: Branch or Checkpoint?"
+title: "Solanica Open Sources OpenEverest Branching: Branch or Checkpoint?"
 date: 2026-12-03T12:00:00Z
 draft: true
 authors:
@@ -11,14 +11,14 @@ tags:
   - PostgreSQL
   - MariaDB
   - open source
-summary: The OpenEverest branching plugin is becoming Apache 2.0 open source. Learn when to use an isolated database branch and when a checkpoint gives you a faster recovery path.
+summary: Solanica is open-sourcing its OpenEverest branching plugin under Apache 2.0. Learn when to use an isolated database branch and when a checkpoint gives you a faster recovery path.
 ---
 
 OpenEverest gives users primitives for working safely with databases. A database branch is one of those primitives. It gives you an isolated writable copy of an existing database so you can test a migration, reproduce a bug, or let an agent work without touching the original instance.
 
-Now we are opening up the code behind it.
+Now [Solanica](https://solanica.io) is opening up the code behind it.
 
-The [OpenEverest branching plugin](https://github.com/openeverest/plugin-branching) is becoming an Apache License 2.0 open source project. The repository contains the Kubernetes resources, controllers, provider engines, API, and UI used to create branches, reset them, take restore points, roll back, and promote a branch.
+The [OpenEverest branching plugin](https://github.com/solanicaio/plugin-branching) will remain in the `solanicaio` organization and become an Apache License 2.0 open source project. The repository contains the Kubernetes resources, controllers, provider engines, API, and UI used to create branches, reset them, take restore points, roll back, and promote a branch.
 
 Opening the plugin makes room for contributions where this feature grows fastest: more database providers, more storage backends, stronger recovery semantics, and better automation around migrations and agents.
 
@@ -135,7 +135,7 @@ For agents, the distinction is useful too. A branch is the safer default for aut
 
 OpenEverest keeps these as separate primitives. Automation can combine them into workflows without hiding the isolation and durability tradeoffs from users.
 
-## What is open source
+## What Solanica is open-sourcing
 
 The branching plugin repository contains:
 
@@ -158,7 +158,7 @@ We want the next improvements to happen with the community. Useful contributions
 
 ## Try it and help shape it
 
-Start with the [plugin repository](https://github.com/openeverest/plugin-branching), review the architecture, and try a restore point on a disposable database.
+Start with [Solanica's plugin repository](https://github.com/solanicaio/plugin-branching), review the architecture, and try a restore point on a disposable database.
 
 If you are evaluating which model to use, ask one question first: **Do I need another isolated database, or do I need a fast way to return this one to a known state?**
 
