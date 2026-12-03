@@ -56,7 +56,7 @@ OpenEverest gives users primitives for working safely with databases. A database
 
 Now [Solanica](https://solanica.io) is opening up the code behind it.
 
-The [OpenEverest branching plugin](https://github.com/solanicaio/plugin-branching) will remain in the `solanicaio` organization and become an Apache License 2.0 open source project. The repository contains the Kubernetes resources, controllers, provider engines, API, and UI used to create branches, reset them, take restore points, roll back, and promote a branch.
+The [OpenEverest branching plugin](https://github.com/solanicaio/plugin-branching) is in the `solanicaio` organization and become an Apache License 2.0 open source project. The repository contains the Kubernetes resources, controllers, provider engines, API, and UI used to create branches, reset them, take restore points, roll back, and promote a branch.
 
 Opening the plugin makes room for contributions where this feature grows fastest: more database providers, more storage backends, stronger recovery semantics, and better automation around migrations and agents.
 

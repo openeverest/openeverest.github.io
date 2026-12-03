@@ -6,15 +6,15 @@ This is the official website for [openeverest.io](https://openeverest.io) - the 
 ## Technologies
 
 - **Hugo v0.147.3** (Extended) - Static site generator
-- **Node.js v20** - JavaScript runtime
+- **Node.js v22.20.0** - JavaScript runtime
 - **Tailwind CSS v4** - CSS framework
 
 ## Local Development
 
 ### Prerequisites
 
-- Hugo Extended v0.147.3 or later
-- Node.js v20 or later
+- Hugo Extended v0.147.3
+- Node.js v22.20.0 (use `nvm install` from the repository root)
 - npm
 
 ### Running Locally
@@ -27,7 +27,7 @@ This is the official website for [openeverest.io](https://openeverest.io) - the 
 
 2. **Install dependencies**
    ```bash
-   npm install
+   npm ci
    ```
 
 3. **Start the development server**
