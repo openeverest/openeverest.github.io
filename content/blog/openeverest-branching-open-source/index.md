@@ -30,22 +30,21 @@ summary: Solanica is open-sourcing its OpenEverest branching plugin under Apache
 .oe-table tbody tr:last-child th,.oe-table tbody tr:last-child td{border-bottom:0}
 .oe-table .oe-value{font-weight:600;color:#161641}
 .oe-table .oe-soft{display:block;margin-top:2px;color:#6b7280;font-size:12px;font-weight:400}
-.oe-table .oe-yes,.oe-table .oe-no,.oe-table .oe-warn{display:inline-flex;align-items:center;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700}
-.oe-table .oe-yes{background:#e6f6ee;color:#176b50}
-.oe-table .oe-no{background:#eef2f7;color:#526274}
-.oe-table .oe-warn{background:#fff0eb;color:#a6412b}
-.oe-benchmark .oe-engine{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.oe-benchmark .oe-engine{white-space:nowrap}
 .oe-benchmark .oe-engine b{display:block;color:#161641;font-size:14px}
 .oe-benchmark .oe-engine small{display:block;color:#6b7280;font-size:12px}
-.oe-db{display:inline-flex;align-items:center;justify-content:center;width:42px;height:26px;border-radius:8px;color:#fff;font-size:11px;font-weight:800;letter-spacing:.03em}
-.oe-db-pg{background:#7790de}
-.oe-db-mdb{background:#22a06b}
 .oe-benchmark thead th{background:#161641}
 .oe-benchmark th:not(:first-child),.oe-benchmark td:not(:first-child){text-align:right;white-space:nowrap}
 .oe-benchmark .oe-time{font-variant-numeric:tabular-nums;font-weight:750;color:#161641}
 .oe-benchmark .oe-outage{color:#b74c31}
-.oe-load{display:inline-flex;border-radius:999px;padding:3px 9px;background:#eef2ff;color:#4b5f9b;font-size:12px;font-weight:700}
-.oe-load.oe-busy{background:#fff1eb;color:#a9573f}
+.oe-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;margin:2rem 0;padding:24px;border:1px solid #dce3ee;border-left:4px solid #7790de;border-radius:14px;background:#f8f9fc}
+.oe-cta-copy{flex:1 1 320px}
+.oe-cta h3{margin:0 0 6px;color:#161641;font-size:20px}
+.oe-cta p{margin:0;color:#526274}
+.oe-cta-actions{display:flex;flex-wrap:wrap;gap:10px}
+.oe-cta-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 16px;border-radius:8px;font-size:14px;font-weight:700;text-decoration:none}
+.oe-cta-primary{background:#161641;color:#fff!important}
+.oe-cta-secondary{border:1px solid #bfc9d8;background:#fff;color:#161641!important}
 @media (max-width: 640px){
   .oe-table-wrap{margin-left:-1rem;margin-right:-1rem;border-left:0;border-right:0;border-radius:0}
   .oe-table{font-size:13px}
@@ -90,13 +89,13 @@ A branch and a checkpoint can both start with a Kubernetes `VolumeSnapshot`. Aft
       </tr>
       <tr>
         <th scope="row">Isolation</th>
-        <td><span class="oe-yes">Full isolation</span></td>
-        <td><span class="oe-no">No isolation</span></td>
+        <td><span class="oe-value">Full data and compute isolation</span></td>
+        <td><span class="oe-value">No isolation</span></td>
       </tr>
       <tr>
         <th scope="row">Extra compute</th>
-        <td><span class="oe-warn">Yes</span></td>
-        <td><span class="oe-yes">No</span></td>
+        <td><span class="oe-value">Yes, for an instance branch</span></td>
+        <td><span class="oe-value">No</span></td>
       </tr>
       <tr>
         <th scope="row">Endpoint</th>
@@ -115,8 +114,8 @@ A branch and a checkpoint can both start with a Kubernetes `VolumeSnapshot`. Aft
       </tr>
       <tr>
         <th scope="row">Client impact</th>
-        <td><span class="oe-yes">None on original</span></td>
-        <td><span class="oe-warn">Reconnects required</span></td>
+        <td><span class="oe-value">None on the original</span></td>
+        <td><span class="oe-value">Reconnects required during rollback</span></td>
       </tr>
       <tr>
         <th scope="row">Best fit</th>
@@ -183,29 +182,29 @@ The table shows medians across five runs. The client outage is the period in whi
     </thead>
     <tbody>
       <tr>
-        <td><span class="oe-engine"><span class="oe-db oe-db-pg">PG</span><span><b>PostgreSQL 18.7</b><small>two nodes</small></span></span></td>
-        <td><span class="oe-load">Idle</span></td>
+        <td><span class="oe-engine"><b>PostgreSQL 18.7</b><small>two nodes</small></span></td>
+        <td>Idle</td>
         <td class="oe-time">6.23 s</td>
         <td class="oe-time">19.76 s</td>
         <td class="oe-time oe-outage">17.74 s</td>
       </tr>
       <tr>
-        <td><span class="oe-engine"><span class="oe-db oe-db-pg">PG</span><span><b>PostgreSQL 18.7</b><small>two nodes</small></span></span></td>
-        <td><span class="oe-load oe-busy">Busy · ~600 TPS</span></td>
+        <td><span class="oe-engine"><b>PostgreSQL 18.7</b><small>two nodes</small></span></td>
+        <td>Busy · ~600 TPS</td>
         <td class="oe-time">7.11 s</td>
         <td class="oe-time">22.00 s</td>
         <td class="oe-time oe-outage">19.25 s</td>
       </tr>
       <tr>
-        <td><span class="oe-engine"><span class="oe-db oe-db-mdb">MDB</span><span><b>MariaDB 12.3</b><small>standalone</small></span></span></td>
-        <td><span class="oe-load">Idle</span></td>
+        <td><span class="oe-engine"><b>MariaDB 12.3</b><small>standalone</small></span></td>
+        <td>Idle</td>
         <td class="oe-time">2.19 s</td>
         <td class="oe-time">26.04 s</td>
         <td class="oe-time oe-outage">24.61 s</td>
       </tr>
       <tr>
-        <td><span class="oe-engine"><span class="oe-db oe-db-mdb">MDB</span><span><b>MariaDB 12.3</b><small>standalone</small></span></span></td>
-        <td><span class="oe-load oe-busy">Busy · ~170–180 TPS</span></td>
+        <td><span class="oe-engine"><b>MariaDB 12.3</b><small>standalone</small></span></td>
+        <td>Busy · ~170–180 TPS</td>
         <td class="oe-time">2.20 s</td>
         <td class="oe-time">28.93 s</td>
         <td class="oe-time oe-outage">26.98 s</td>
@@ -289,10 +288,17 @@ We want the next improvements to happen with the community. Useful contributions
 - [Database Branching for Microsoft SQL Server](https://solanica.io/blog/sql-server-database-branching/)
 - [Bringing MariaDB to the Agentic World: Database Branching, Tested](https://solanica.io/blog/mariadb-database-branching/)
 
-## Try it and help shape it
+## Try both recovery models
 
-Start with [Solanica's plugin repository](https://github.com/solanicaio/plugin-branching), review the architecture, and try a restore point on a disposable database.
+<div class="oe-cta">
+  <div class="oe-cta-copy">
+    <h3>Start with the branching guide</h3>
+    <p>Install the plugin, create one branch and one restore point on a disposable Instance, and see which recovery model fits your workload.</p>
+  </div>
+  <div class="oe-cta-actions">
+    <a class="oe-cta-primary" href="https://solanica.io/docs/extensions/plugin-branching/overview">Read the branching docs</a>
+    <a class="oe-cta-secondary" href="https://github.com/solanicaio/plugin-branching">Explore the source</a>
+  </div>
+</div>
 
-If you are evaluating which model to use, ask one question first: **Do I need another isolated database, or do I need a fast way to return this one to a known state?**
-
-That answer tells you whether the right primitive is a branch or a checkpoint.
+Choose a **branch** when you need another isolated database. Choose a **checkpoint** when the right answer is a fast way back to a known state.

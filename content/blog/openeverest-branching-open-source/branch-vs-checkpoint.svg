@@ -80,17 +80,17 @@
   <g>
     <text x="50" y="52" font-size="15" font-weight="700" letter-spacing="1.6" fill="#7790DE">BRANCH</text>
     <text x="50" y="76" font-size="14" fill="#6B7280">Work moves to an isolated lane. The source keeps moving.</text>
-    <line x1="50" y1="140" x2="910" y2="140" stroke="#161641" stroke-width="4" stroke-linecap="round"/>
-    <text x="50" y="170" font-size="14" font-weight="700" fill="#161641">source</text>
-    <circle cx="250" cy="140" r="7" fill="#FFFFFF" stroke="#161641" stroke-width="3"/>
-    <path d="M250 140 C315 140 315 80 382 80 L820 80" pathLength="1" fill="none" stroke="#7790DE" stroke-width="4" stroke-linecap="round" class="branch-path"/>
-    <circle cx="250" cy="140" r="8" fill="#7790DE" class="branch-point"/>
-    <text x="395" y="108" font-size="14" font-weight="700" fill="#7790DE">isolated branch</text>
+    <line x1="50" y1="150" x2="910" y2="150" stroke="#161641" stroke-width="4" stroke-linecap="round"/>
+    <text x="50" y="180" font-size="14" font-weight="700" fill="#161641">source</text>
+    <circle cx="250" cy="150" r="7" fill="#FFFFFF" stroke="#161641" stroke-width="3"/>
+    <path d="M250 150 C315 150 315 100 382 100 L820 100" pathLength="1" fill="none" stroke="#7790DE" stroke-width="4" stroke-linecap="round" class="branch-path"/>
+    <circle cx="250" cy="150" r="8" fill="#7790DE" class="branch-point"/>
+    <text x="395" y="128" font-size="14" font-weight="700" fill="#7790DE">isolated branch</text>
     <g class="branch-point">
-      <circle cx="820" cy="80" r="15" fill="#22A06B"/>
-      <text x="820" y="86" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">✓</text>
+      <circle cx="820" cy="100" r="15" fill="#22A06B"/>
+      <text x="820" y="106" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">✓</text>
     </g>
-    <text x="820" y="112" font-size="13" fill="#6B7280" text-anchor="middle">keep or delete</text>
+    <text x="820" y="132" font-size="13" fill="#6B7280" text-anchor="middle">keep or delete</text>
   </g>
 
   <line x1="50" y1="205" x2="910" y2="205" stroke="#E5E7EB"/>
