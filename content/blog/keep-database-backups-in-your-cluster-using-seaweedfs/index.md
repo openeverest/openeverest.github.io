@@ -18,7 +18,11 @@ summary: "I pointed a CloudNativePG Instance at a SeaweedFS S3 gateway on the sa
 toc: true
 ---
 
-OpenEverest already backs databases up to S3. The usual bucket is someone else's, outside the cluster. Keeping the bucket on the same cluster as the database is not a recommended backup setup: if the cluster is lost, the backups are lost with it. After MinIO closed its community path, I wanted to see whether it could be done anyway, using SeaweedFS as the S3 store.
+OpenEverest already backs databases up to S3, and in this post I'll show how - using the provider for SeaweedFS in OpenEverest to back up a database, all within OpenEverest.
+
+One thing to get out of the way first: running your backup S3 in the same cluster as the database isn't a recommended backup setup. If the cluster is lost, the backups go with it. The safer pattern is a bucket outside the cluster. But that's a separate concern - the point here is that in-cluster S3 with OpenEverest is possible, and SeaweedFS makes it easy to demonstrate.
+
+The usual setup is a bucket outside the cluster, owned by someone else. After MinIO closed its community path, I wanted to see whether SeaweedFS could serve as the S3 store. It can - here's how.
 
 [`provider-seaweedfs`](https://github.com/openeverest/provider-seaweedfs) turns SeaweedFS into an OpenEverest `Instance`: master, volume servers, filer, and an S3 gateway, driven by the [seaweedfs-operator](https://github.com/seaweedfs/seaweedfs-operator). [`provider-cloudnative-pg`](https://github.com/openeverest/provider-cloudnative-pg) already writes PostgreSQL backups through the CNPG Barman Cloud plugin to any S3-compatible store.
 
