@@ -1,7 +1,7 @@
 ---
 title: "PostgreSQL"
 technology: "PostgreSQL"
-summary: "Provision, scale, and operate production-grade PostgreSQL clusters on any Kubernetes cluster. High availability, automated backups, point-in-time recovery, and a choice of CloudNativePG or Percona through a single UI and API."
+summary: "Provision, scale, and operate production-grade PostgreSQL clusters on any Kubernetes cluster. High availability, automated backups, point-in-time recovery, a broad extension ecosystem, and a choice of CloudNativePG or Percona through a single UI and API."
 logo: "/images/for/postgresql/logo.svg"
 tagline: "Highly available Postgres with CloudNativePG or Percona."
 weight: 4
@@ -39,6 +39,9 @@ capabilities:
   - icon: "config"
     title: "Advanced Configuration"
     description: "Tune PostgreSQL parameters, resources, topology, external access, and scheduling from the platform."
+  - icon: "config"
+    title: "PostgreSQL Extensions"
+    description: "Use many first-class extensions with the CloudNativePG provider, or add catalog-backed and custom OCI image extensions through the API and GitOps."
   - icon: "private-deploy"
     title: "TLS & Security"
     description: "Keep PostgreSQL on your own Kubernetes infrastructure with encrypted client and node connections."
@@ -75,6 +78,8 @@ faq:
     answer: "OpenEverest supports on-demand and scheduled backups with point-in-time recovery to S3-compatible storage. The exact backup implementation depends on the selected provider."
   - question: "Does OpenEverest support TimescaleDB?"
     answer: "Yes. The CloudNativePG provider can enable TimescaleDB, in the Apache 2.0 or Community edition, on PostgreSQL 18 clusters. See [OpenEverest for TimescaleDB](/for/timescaledb/)."
+  - question: "Can I add PostgreSQL extensions?"
+    answer: "Yes. The CloudNativePG provider includes many first-class PostgreSQL extensions and a broad image catalog. API and GitOps users can also mount compatible catalog-backed extensions or supply a custom OCI image without waiting for a new provider control. Image-volume extensions require PostgreSQL 18 and Kubernetes ImageVolume support; see the [provider documentation](https://github.com/openeverest/provider-cloudnative-pg/blob/main/docs/README.md#extensions) for details."
   - question: "Which PostgreSQL versions are supported?"
     answer: "Supported PostgreSQL versions depend on the selected provider and its upstream operator. Check the [CloudNativePG provider](https://github.com/openeverest/provider-cloudnative-pg) or [Percona PostgreSQL provider](https://github.com/openeverest/provider-percona-postgresql) repository for the current version matrix."
 
