@@ -1,7 +1,7 @@
 ---
 title: "Keep Postgres backups in your cluster with SeaweedFS"
 date: 2026-12-02T12:00:00
-draft: true
+draft: false
 image:
     url: cover.jpg
 authors:
