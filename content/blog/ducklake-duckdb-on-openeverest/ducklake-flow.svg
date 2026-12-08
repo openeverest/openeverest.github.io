@@ -55,12 +55,14 @@
   <!-- Sources -->
   <rect x="70" y="490" width="360" height="205" rx="24" fill="#fff" stroke="#d8e0ef" stroke-width="2" filter="url(#shadow)"/>
   <text x="105" y="540" class="data-title">Bring data from where it is</text>
-  <rect x="105" y="570" width="135" height="78" rx="16" fill="#edf3ff" stroke="#bdd0f6"/>
-  <text x="138" y="604" class="data-title" style="font-size:20px">PostgreSQL</text>
-  <text x="135" y="630" class="data-copy" style="font-size:16px">tables + watermarks</text>
-  <rect x="260" y="570" width="135" height="78" rx="16" fill="#edf3ff" stroke="#bdd0f6"/>
-  <text x="293" y="604" class="data-title" style="font-size:20px">Files</text>
-  <text x="278" y="630" class="data-copy" style="font-size:16px">CSV · JSON · Parquet</text>
+  <rect x="105" y="570" width="135" height="92" rx="16" fill="#edf3ff" stroke="#bdd0f6"/>
+  <text x="172.5" y="604" text-anchor="middle" class="data-title" style="font-size:19px">PostgreSQL</text>
+  <text x="172.5" y="630" text-anchor="middle" class="data-copy" style="font-size:16px">tables</text>
+  <text x="172.5" y="650" text-anchor="middle" class="data-copy" style="font-size:16px">watermarks</text>
+  <rect x="260" y="570" width="135" height="92" rx="16" fill="#edf3ff" stroke="#bdd0f6"/>
+  <text x="327.5" y="604" text-anchor="middle" class="data-title" style="font-size:20px">Files</text>
+  <text x="327.5" y="630" text-anchor="middle" class="data-copy" style="font-size:16px">CSV · JSON</text>
+  <text x="327.5" y="650" text-anchor="middle" class="data-copy" style="font-size:16px">Parquet</text>
 
   <!-- plugin-duckdb -->
   <rect x="520" y="150" width="430" height="555" rx="28" fill="#fff" stroke="#b8caf1" stroke-width="3" filter="url(#shadow)"/>
@@ -91,7 +93,7 @@
 
   <rect x="1076" y="270" width="258" height="105" rx="18" fill="#f3efff" stroke="#d8cdf6"/>
   <text x="1100" y="308" class="data-title">PostgreSQL catalog</text>
-  <text x="1100" y="340" class="data-copy">schema and snapshot metadata</text>
+  <text x="1100" y="340" class="data-copy">schemas + snapshots</text>
 
   <rect x="1076" y="400" width="258" height="105" rx="18" fill="#f3efff" stroke="#d8cdf6"/>
   <text x="1100" y="438" class="data-title">S3-compatible store</text>
@@ -104,16 +106,16 @@
 
   <!-- Flows -->
   <path d="M430 250 C465 250 478 250 520 250" fill="none" stroke="#0b8f78" stroke-width="5" marker-end="url(#arrow-green)"/>
-  <text x="448" y="230" class="note">users + grants</text>
+  <text x="475" y="230" text-anchor="middle" class="note">grants</text>
 
   <path d="M430 590 C470 590 480 535 558 500" fill="none" stroke="#2767d6" stroke-width="5" marker-end="url(#arrow-blue)"/>
-  <text x="441" y="560" class="note">imports</text>
+  <text x="475" y="565" text-anchor="middle" class="note">imports</text>
 
   <path d="M912 330 C965 330 980 330 1040 330" fill="none" stroke="#7255d8" stroke-width="5" marker-start="url(#arrow-purple)" marker-end="url(#arrow-purple)"/>
-  <text x="944" y="305" class="note">attach + read</text>
+  <text x="976" y="305" text-anchor="middle" class="note">read</text>
 
   <path d="M912 468 C965 468 985 452 1040 452" fill="none" stroke="#7255d8" stroke-width="5" marker-end="url(#arrow-purple)"/>
-  <text x="950" y="443" class="note">write</text>
+  <text x="976" y="443" text-anchor="middle" class="note">write</text>
 
   <path d="M1210 530 L1210 505" fill="none" stroke="#7255d8" stroke-width="4" marker-end="url(#arrow-purple)"/>
 

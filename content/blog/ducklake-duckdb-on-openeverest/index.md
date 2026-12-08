@@ -340,6 +340,12 @@ analytical table without first deploying an always-on analytics stack. Teams
 can start with one investigation, keep the pieces they need, and turn the
 same primitives into a repeatable pipeline later.
 
+We also plan to extend the DuckDB plugin beyond Kubernetes-hosted compute.
+The same endpoint, query, and job contracts could target cloud or serverless
+workers when a workload needs more scale, while OpenEverest continues to
+manage identity, desired state, and the durable DuckLake connection. That is a
+direction for the plugin, not a capability claimed by the 0.1.0 release.
+
 That is the broader direction for OpenEverest v2: a small core, focused
 providers, and plugins that make real workflows visible without taking
 ownership of everything behind them.
