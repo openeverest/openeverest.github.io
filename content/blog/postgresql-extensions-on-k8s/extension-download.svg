@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Downloading a PostgreSQL extension at Pod startup</title>
+  <desc id="desc">An extension package moves from object storage into a Pod, where an initializer installs it into a writable extension directory used by PostgreSQL.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .box{fill:#fff;stroke:#b9c4d4;stroke-width:2}
+      .dark{fill:#161641;stroke:#161641;stroke-width:2}
+      .green{fill:#e8f7f1;stroke:#0aa66e;stroke-width:2}
+      .blue{fill:#eef3ff;stroke:#7790de;stroke-width:2}
+      .label{font:700 22px Arial,sans-serif;fill:#161641}
+      .text{font:17px Arial,sans-serif;fill:#526274}
+      .file{font:14px Arial,sans-serif;fill:#526274}
+      .light{font:16px Arial,sans-serif;fill:#fff}
+      .line{stroke:#64748b;stroke-width:3;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="#f8f9fc"/>
+  <text x="60" y="62" class="label">Download-on-startup model</text>
+  <text x="60" y="92" class="text">A package is fetched before PostgreSQL starts and copied into writable storage.</text>
+
+  <rect x="62" y="175" width="250" height="150" rx="16" class="blue"/>
+  <path d="M125 226c0-18 28-26 62-12 34-14 62-6 62 12 0 9-4 18-4 18 11 16 1 39-20 39H142c-21 0-31-23-20-39 0 0-4-9 3-18z" fill="#7790de" opacity=".2"/>
+  <rect x="97" y="210" width="180" height="64" rx="8" fill="#fff" stroke="#7790de" stroke-width="2"/>
+  <text x="187" y="245" text-anchor="middle" class="label">Object storage</text>
+  <text x="187" y="274" text-anchor="middle" class="file">extension.tar.gz</text>
+
+  <path d="M312 250H425" class="line"/>
+  <text x="368" y="225" text-anchor="middle" class="text">download</text>
+
+  <rect x="425" y="130" width="390" height="350" rx="18" class="box"/>
+  <rect x="425" y="130" width="390" height="58" rx="18" class="dark"/>
+  <text x="620" y="167" text-anchor="middle" class="light">PostgreSQL Pod</text>
+
+  <rect x="465" y="225" width="145" height="98" rx="12" class="green"/>
+  <text x="537" y="259" text-anchor="middle" class="label">Init process</text>
+  <text x="537" y="288" text-anchor="middle" class="text">verify + extract</text>
+
+  <path d="M610 274H675" class="line"/>
+
+  <rect x="675" y="225" width="102" height="98" rx="12" class="blue"/>
+  <text x="726" y="258" text-anchor="middle" class="label">Volume</text>
+  <text x="726" y="288" text-anchor="middle" class="text">writable</text>
+
+  <path d="M726 323V370" class="line"/>
+  <rect x="520" y="370" width="205" height="72" rx="12" class="dark"/>
+  <text x="622" y="414" text-anchor="middle" class="light">PostgreSQL</text>
+
+  <path d="M815 250H932" class="line"/>
+  <text x="875" y="225" text-anchor="middle" class="text">starts with</text>
+
+  <rect x="932" y="175" width="205" height="150" rx="16" class="green"/>
+  <text x="1034" y="220" text-anchor="middle" class="label">Dependencies</text>
+  <text x="1034" y="252" text-anchor="middle" class="text">PostgreSQL version</text>
+  <text x="1034" y="279" text-anchor="middle" class="text">OS + libc</text>
+  <text x="1034" y="306" text-anchor="middle" class="text">CPU architecture</text>
+
+  <rect x="62" y="535" width="1075" height="2" fill="#dce3ee"/>
+  <text x="600" y="575" text-anchor="middle" class="text">Flexible, but storage availability, package lifecycle, and startup downloads remain operational concerns.</text>
+</svg>

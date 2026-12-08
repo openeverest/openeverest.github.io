@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">PostgreSQL extension delivered with an OCI image volume</title>
+  <desc id="desc">A signed extension image is pulled from an OCI registry and mounted read-only into a PostgreSQL Pod, where extension control and library paths make it available.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .box{fill:#fff;stroke:#b9c4d4;stroke-width:2}
+      .dark{fill:#161641;stroke:#161641;stroke-width:2}
+      .green{fill:#e8f7f1;stroke:#0aa66e;stroke-width:2}
+      .blue{fill:#eef3ff;stroke:#7790de;stroke-width:2}
+      .label{font:700 21px Arial,sans-serif;fill:#161641}
+      .text{font:16px Arial,sans-serif;fill:#526274}
+      .code{font:15px monospace;fill:#526274}
+      .light{font:17px Arial,sans-serif;fill:#fff}
+      .line{stroke:#64748b;stroke-width:3;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1200" height="660" rx="24" fill="#f8f9fc"/>
+  <text x="60" y="62" class="label">OCI image-volume model</text>
+  <text x="60" y="92" class="text">Kubernetes mounts an immutable extension artifact directly from a registry.</text>
+
+  <rect x="60" y="150" width="270" height="160" rx="16" class="blue"/>
+  <circle cx="105" cy="198" r="22" fill="#7790de"/>
+  <circle cx="120" cy="198" r="22" fill="#5777ca"/>
+  <text x="162" y="195" class="label">OCI registry</text>
+  <text x="88" y="245" class="code">extension:1.2.3</text>
+  <text x="88" y="275" class="text">digest + SBOM + signature</text>
+
+  <path d="M330 230H438" class="line"/>
+  <text x="384" y="204" text-anchor="middle" class="text">pull</text>
+
+  <rect x="438" y="125" width="700" height="405" rx="18" class="box"/>
+  <rect x="438" y="125" width="700" height="60" rx="18" class="dark"/>
+  <text x="788" y="163" text-anchor="middle" class="light">PostgreSQL Pod</text>
+
+  <rect x="482" y="220" width="255" height="170" rx="14" class="green"/>
+  <text x="610" y="257" text-anchor="middle" class="label">Image volume</text>
+  <text x="610" y="286" text-anchor="middle" class="code">/extensions/vector</text>
+  <text x="610" y="317" text-anchor="middle" class="text">share + lib + metadata</text>
+  <rect x="511" y="337" width="198" height="28" rx="14" fill="#0aa66e"/>
+  <text x="610" y="356" text-anchor="middle" class="light" style="font-size:15px">read-only + immutable</text>
+
+  <path d="M737 305H835" class="line"/>
+  <text x="786" y="278" text-anchor="middle" class="text">search paths</text>
+
+  <rect x="835" y="215" width="255" height="180" rx="14" class="dark"/>
+  <text x="962" y="252" text-anchor="middle" class="light">PostgreSQL 18+</text>
+  <text x="962" y="288" text-anchor="middle" class="code" style="fill:#cbd5e1">extension_control_path</text>
+  <text x="962" y="318" text-anchor="middle" class="code" style="fill:#cbd5e1">dynamic_library_path</text>
+  <text x="962" y="356" text-anchor="middle" class="text" style="fill:#cbd5e1">discovers packaged files</text>
+
+  <path d="M962 395V448" class="line"/>
+  <rect x="825" y="448" width="275" height="55" rx="12" class="blue"/>
+  <text x="962" y="482" text-anchor="middle" class="code">CREATE EXTENSION vector;</text>
+
+  <rect x="60" y="360" width="300" height="170" rx="16" class="box"/>
+  <text x="210" y="401" text-anchor="middle" class="label">Compatibility contract</text>
+  <text x="89" y="438" class="text">• PostgreSQL major version</text>
+  <text x="89" y="468" class="text">• Operating system and libc</text>
+  <text x="89" y="498" class="text">• CPU architecture</text>
+
+  <rect x="60" y="575" width="1078" height="2" fill="#dce3ee"/>
+  <text x="600" y="619" text-anchor="middle" class="text">No custom downloader: the base image stays small, while each selected extension is an independently versioned artifact.</text>
+</svg>
