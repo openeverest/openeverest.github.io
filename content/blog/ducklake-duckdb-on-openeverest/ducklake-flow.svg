@@ -1,126 +1,76 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 820" role="img" aria-labelledby="title description">
-  <title id="title">DuckLake and DuckDB on OpenEverest</title>
-  <desc id="description">OpenEverest users and clients reach DuckDB compute endpoints managed by plugin-duckdb. The endpoints attach to a durable DuckLake table whose metadata lives in PostgreSQL and Parquet data lives in S3-compatible storage. provider-ducklake provisions and publishes the connection contract.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 620" role="img" aria-labelledby="title description">
+  <title id="title">OpenEverest, DuckDB, and DuckLake</title>
+  <desc id="description">OpenEverest manages users and desired state. DuckDB provides temporary analytics compute. DuckLake keeps durable tables in a PostgreSQL metadata catalog and S3-compatible Parquet storage.</desc>
   <defs>
-    <linearGradient id="canvas" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#f7f9fd"/>
-      <stop offset="1" stop-color="#eef3fb"/>
+      <stop offset="1" stop-color="#edf3fb"/>
     </linearGradient>
-    <linearGradient id="control" x1="0" y1="0" x2="1" y2="0">
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0b8f78"/>
-      <stop offset="1" stop-color="#13b89b"/>
+      <stop offset="1" stop-color="#19b79b"/>
     </linearGradient>
-    <linearGradient id="compute" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#2767d6"/>
-      <stop offset="1" stop-color="#4f8df7"/>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2868d8"/>
+      <stop offset="1" stop-color="#5792f5"/>
     </linearGradient>
-    <linearGradient id="data" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#6b4fd6"/>
-      <stop offset="1" stop-color="#9a76ed"/>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6d4fd5"/>
+      <stop offset="1" stop-color="#9878e9"/>
     </linearGradient>
-    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2767d6"/>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7d8ba4"/>
     </marker>
-    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7255d8"/>
-    </marker>
-    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0b8f78"/>
-    </marker>
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#14234a" flood-opacity=".12"/>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#17264d" flood-opacity=".13"/>
     </filter>
     <style>
-      .label { font: 700 27px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #16213f; }
-      .small { font: 500 20px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #53627a; }
-      .box-title { font: 750 25px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #fff; }
-      .box-copy { font: 500 18px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #fff; opacity: .92; }
-      .data-title { font: 750 24px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #241953; }
-      .data-copy { font: 500 18px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #5d5580; }
-      .note { font: 600 18px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #526079; }
+      .headline { font: 750 30px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #152141; }
+      .subtitle { font: 500 20px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #5c6980; }
+      .title { font: 780 28px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #fff; }
+      .copy { font: 560 20px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #fff; opacity: .94; }
+      .pill { font: 700 18px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #2c3954; }
+      .caption { font: 650 18px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #69768d; }
+      .footer { font: 650 19px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #fff; }
     </style>
   </defs>
 
-  <rect width="1440" height="820" rx="36" fill="url(#canvas)"/>
-  <text x="70" y="72" class="label">OpenEverest joins identity, compute, and durable lakehouse state</text>
-  <text x="70" y="106" class="small">DuckDB runs the queries. DuckLake keeps the tables. OpenEverest manages the experience.</text>
+  <rect width="1440" height="620" rx="34" fill="url(#background)"/>
+  <text x="70" y="72" class="headline">A lakehouse with compute only when you need it</text>
+  <text x="70" y="108" class="subtitle">OpenEverest connects identity and lifecycle to independent DuckDB compute and durable DuckLake state.</text>
 
-  <!-- OpenEverest control plane -->
-  <rect x="70" y="160" width="360" height="185" rx="24" fill="url(#control)" filter="url(#shadow)"/>
-  <text x="105" y="210" class="box-title">OpenEverest</text>
-  <text x="105" y="246" class="box-copy">Users, grants, UI, and API</text>
-  <rect x="105" y="275" width="290" height="40" rx="12" fill="#fff" opacity=".18"/>
-  <text x="124" y="301" class="box-copy">Identity and desired state</text>
+  <rect x="70" y="170" width="360" height="280" rx="30" fill="url(#green)" filter="url(#shadow)"/>
+  <text x="110" y="225" class="title">OpenEverest</text>
+  <text x="110" y="270" class="copy">Users and grants</text>
+  <text x="110" y="304" class="copy">Instances and desired state</text>
+  <text x="110" y="338" class="copy">Explorer and client access</text>
+  <rect x="110" y="375" width="280" height="42" rx="14" fill="#fff" opacity=".18"/>
+  <text x="250" y="403" text-anchor="middle" class="copy">owns the control plane</text>
 
-  <!-- Sources -->
-  <rect x="70" y="490" width="360" height="205" rx="24" fill="#fff" stroke="#d8e0ef" stroke-width="2" filter="url(#shadow)"/>
-  <text x="105" y="540" class="data-title">Bring data from where it is</text>
-  <rect x="105" y="570" width="135" height="92" rx="16" fill="#edf3ff" stroke="#bdd0f6"/>
-  <text x="172.5" y="604" text-anchor="middle" class="data-title" style="font-size:19px">PostgreSQL</text>
-  <text x="172.5" y="630" text-anchor="middle" class="data-copy" style="font-size:16px">tables</text>
-  <text x="172.5" y="650" text-anchor="middle" class="data-copy" style="font-size:16px">watermarks</text>
-  <rect x="260" y="570" width="135" height="92" rx="16" fill="#edf3ff" stroke="#bdd0f6"/>
-  <text x="327.5" y="604" text-anchor="middle" class="data-title" style="font-size:20px">Files</text>
-  <text x="327.5" y="630" text-anchor="middle" class="data-copy" style="font-size:16px">CSV · JSON</text>
-  <text x="327.5" y="650" text-anchor="middle" class="data-copy" style="font-size:16px">Parquet</text>
+  <rect x="540" y="170" width="360" height="280" rx="30" fill="url(#blue)" filter="url(#shadow)"/>
+  <text x="580" y="225" class="title">DuckDB</text>
+  <text x="580" y="270" class="copy">SQL over tables and files</text>
+  <text x="580" y="304" class="copy">Queries, imports, and jobs</text>
+  <text x="580" y="338" class="copy">Read or write endpoints</text>
+  <rect x="580" y="375" width="280" height="42" rx="14" fill="#fff" opacity=".18"/>
+  <text x="720" y="403" text-anchor="middle" class="copy">provides ephemeral compute</text>
 
-  <!-- plugin-duckdb -->
-  <rect x="520" y="150" width="430" height="555" rx="28" fill="#fff" stroke="#b8caf1" stroke-width="3" filter="url(#shadow)"/>
-  <rect x="520" y="150" width="430" height="82" rx="28" fill="url(#compute)"/>
-  <rect x="520" y="204" width="430" height="28" fill="url(#compute)"/>
-  <text x="558" y="201" class="box-title">plugin-duckdb</text>
+  <rect x="1010" y="170" width="360" height="280" rx="30" fill="url(#purple)" filter="url(#shadow)"/>
+  <text x="1050" y="225" class="title">DuckLake</text>
+  <text x="1050" y="270" class="copy">PostgreSQL catalog</text>
+  <text x="1050" y="304" class="copy">Parquet files in object storage</text>
+  <text x="1050" y="338" class="copy">Snapshots and file metadata</text>
+  <rect x="1050" y="375" width="280" height="42" rx="14" fill="#fff" opacity=".18"/>
+  <text x="1190" y="403" text-anchor="middle" class="copy">keeps durable table state</text>
 
-  <rect x="558" y="270" width="354" height="112" rx="18" fill="#edf4ff" stroke="#bed2fb"/>
-  <text x="584" y="308" class="data-title">Read-only endpoints</text>
-  <text x="584" y="340" class="data-copy">SQL · profile · chart · export</text>
-  <text x="584" y="366" class="data-copy">CPU scaling for read demand</text>
+  <path d="M430 310 H540" fill="none" stroke="#7d8ba4" stroke-width="5" marker-end="url(#arrow)"/>
+  <text x="485" y="285" text-anchor="middle" class="caption">manage</text>
 
-  <rect x="558" y="410" width="354" height="112" rx="18" fill="#edf4ff" stroke="#bed2fb"/>
-  <text x="584" y="448" class="data-title">One protected writer</text>
-  <text x="584" y="480" class="data-copy">Imports and scheduled jobs</text>
-  <text x="584" y="506" class="data-copy">Idempotent and Lease-protected</text>
+  <path d="M900 310 H1010" fill="none" stroke="#7d8ba4" stroke-width="5" marker-end="url(#arrow)"/>
+  <text x="955" y="285" text-anchor="middle" class="caption">attach</text>
 
-  <rect x="558" y="550" width="354" height="112" rx="18" fill="#eefbf8" stroke="#bce5da"/>
-  <text x="584" y="588" class="data-title">A bounded gateway</text>
-  <text x="584" y="620" class="data-copy">Time, concurrency, row, and byte limits</text>
-  <text x="584" y="646" class="data-copy">Credentials remain server-side</text>
-
-  <!-- Durable layer -->
-  <rect x="1040" y="150" width="330" height="555" rx="28" fill="#fff" stroke="#d5c9f4" stroke-width="3" filter="url(#shadow)"/>
-  <rect x="1040" y="150" width="330" height="82" rx="28" fill="url(#data)"/>
-  <rect x="1040" y="204" width="330" height="28" fill="url(#data)"/>
-  <text x="1076" y="201" class="box-title">provider-ducklake</text>
-
-  <rect x="1076" y="270" width="258" height="105" rx="18" fill="#f3efff" stroke="#d8cdf6"/>
-  <text x="1100" y="308" class="data-title">PostgreSQL catalog</text>
-  <text x="1100" y="340" class="data-copy">schemas + snapshots</text>
-
-  <rect x="1076" y="400" width="258" height="105" rx="18" fill="#f3efff" stroke="#d8cdf6"/>
-  <text x="1100" y="438" class="data-title">S3-compatible store</text>
-  <text x="1100" y="470" class="data-copy">DuckLake table files</text>
-
-  <rect x="1076" y="530" width="258" height="132" rx="18" fill="#faf7ff" stroke="#d8cdf6"/>
-  <text x="1100" y="568" class="data-title">Provider contract</text>
-  <text x="1100" y="600" class="data-copy">Secrets and revisions</text>
-  <text x="1100" y="628" class="data-copy">recovery and maintenance</text>
-
-  <!-- Flows -->
-  <path d="M430 250 C465 250 478 250 520 250" fill="none" stroke="#0b8f78" stroke-width="5" marker-end="url(#arrow-green)"/>
-  <text x="475" y="230" text-anchor="middle" class="note">grants</text>
-
-  <path d="M430 590 C470 590 480 535 558 500" fill="none" stroke="#2767d6" stroke-width="5" marker-end="url(#arrow-blue)"/>
-  <text x="475" y="565" text-anchor="middle" class="note">imports</text>
-
-  <path d="M912 330 C965 330 980 330 1040 330" fill="none" stroke="#7255d8" stroke-width="5" marker-start="url(#arrow-purple)" marker-end="url(#arrow-purple)"/>
-  <text x="976" y="305" text-anchor="middle" class="note">read</text>
-
-  <path d="M912 468 C965 468 985 452 1040 452" fill="none" stroke="#7255d8" stroke-width="5" marker-end="url(#arrow-purple)"/>
-  <text x="976" y="443" text-anchor="middle" class="note">write</text>
-
-  <path d="M1210 530 L1210 505" fill="none" stroke="#7255d8" stroke-width="4" marker-end="url(#arrow-purple)"/>
-
-  <rect x="70" y="742" width="1300" height="44" rx="14" fill="#182447"/>
-  <text x="95" y="771" style="font:600 18px system-ui,sans-serif;fill:#fff">
-    Durable state stays with the DuckLake provider; DuckDB compute can be started, rotated, scaled, or replaced independently.
+  <rect x="70" y="505" width="1300" height="62" rx="20" fill="#182447"/>
+  <text x="720" y="545" text-anchor="middle" class="footer">
+    Compute can be replaced or scaled. The DuckLake tables and their data remain.
   </text>
 </svg>
