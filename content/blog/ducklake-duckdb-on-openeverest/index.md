@@ -3,7 +3,7 @@ title: "DuckLake and DuckDB on OpenEverest: A Practical Self-Hosted Lakehouse"
 date: 2026-12-08T21:30:00+03:00
 draft: false
 image:
-  url: support-profile.png
+  url: openeverest-duckdb-intro.png
   attribution:
 authors:
   - spron-in
