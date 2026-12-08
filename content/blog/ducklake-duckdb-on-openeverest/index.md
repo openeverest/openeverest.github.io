@@ -1,5 +1,5 @@
 ---
-title: "DuckLake and DuckDB on OpenEverest: A Practical Self-Hosted Lakehouse"
+title: "DuckDB and DuckLake Come to OpenEverest"
 date: 2026-12-08T21:30:00+03:00
 draft: false
 image:
@@ -15,118 +15,63 @@ tags:
   - plugins
   - providers
   - kubernetes
-summary: What DuckDB and DuckLake do, how the first OpenEverest releases connect them, and how a real PostgreSQL-to-lakehouse workflow looks in the UI.
+summary: OpenEverest can now run DuckDB and DuckLake. Keep analytical tables in your own cluster and storage, then query them from the UI, with SQL, or from your applications.
 ---
 
-Analytics systems often start with a reasonable question: can we query data
-without moving it into another large, always-running platform?
+OpenEverest now supports DuckDB and DuckLake. Two new extensions, a
+[DuckLake provider](https://github.com/openeverest/provider-ducklake) and a
+[DuckDB plugin](https://github.com/openeverest/plugin-duckdb), let you keep
+analytical tables in your own cluster and object storage, and then explore
+them from the OpenEverest UI, with SQL, or from your applications.
 
-That is the question behind the 0.1.0 releases of
-[`provider-ducklake`](https://github.com/openeverest/provider-ducklake) and
-[`plugin-duckdb`](https://github.com/openeverest/plugin-duckdb). They bring a
-DuckLake lakehouse into OpenEverest and add an on-demand DuckDB layer for SQL,
-imports, exploration, and application access.
+If you have ever wanted to answer questions about operational data without
+standing up a separate analytics platform, this is for you. Version 0.1.0 of
+both extensions is available today.
 
-The important word is **on-demand**. The lakehouse stays durable, while the
-DuckDB compute endpoints can start, stop, rotate, and scale independently.
+> These are early releases for OpenEverest v2. They are ready to try and build
+> on, but we keep the promises small. More on that near the end.
 
-> These are early 0.1.0 releases for OpenEverest v2. They are intended for real
-> evaluation and development, not as a universal production guarantee for every
-> catalog or object-storage backend.
+## DuckDB and DuckLake in a minute
 
-## DuckDB, in plain English
+[DuckDB](https://duckdb.org/) is a fast SQL engine built for analytics. Think
+of it as SQLite for analytical questions: it runs wherever you start it, it
+does not need its own database server, and it can read Parquet files, CSV,
+JSON, S3 storage, and PostgreSQL tables directly.
 
-[DuckDB](https://duckdb.org/) is an analytical SQL engine. It is often compared
-with PostgreSQL, but the shape of the product is different.
+[DuckLake](https://ducklake.select/) gives DuckDB durable tables. The data
+lives as Parquet files in object storage, and a regular PostgreSQL database
+keeps the catalog: which tables exist, which files belong to them, and how
+they changed over time. The result is tables with transactions and history,
+built from open formats. This combination is often called a lakehouse.
 
-PostgreSQL is commonly run as a database server for applications. DuckDB can
-run inside another process. There is no long-lived server that every client
-must connect to, and there is no operating system service hidden behind every
-query. A Python program, command-line tool, notebook, service, or OpenEverest
-worker can start DuckDB, give it SQL, and stop it when the work is done.
+The two are meant to work together. DuckDB does the work, and DuckLake keeps
+the tables.
 
-DuckDB is especially good at reading columnar data, scanning local or remote
-Parquet files, aggregating many rows, and joining data from several sources.
-Its SQL can reach PostgreSQL, S3-compatible storage, CSV, JSON, and other
-inputs through extensions.
+## How it works in OpenEverest
 
-That makes it useful for questions that do not fit an application's normal
-request path: support trends, product activity, operational exports, or a
-one-off investigation across a table and a batch of files.
+![How OpenEverest, DuckDB, and DuckLake connect](ducklake-flow.svg)
 
-DuckDB is the engine. By itself, it does not define how all of the durable
-tables and their history should live in object storage. That is where
-DuckLake enters.
+The DuckLake provider looks after the data. When you create a lakehouse in
+OpenEverest, it prepares a PostgreSQL catalog, a dedicated location in your S3
+storage, and the connection details.
 
-## DuckLake, also in plain English
+The DuckDB plugin looks after the compute. It starts DuckDB endpoints when you
+need them, controls who can use them, and adds an Explorer to the OpenEverest
+UI.
 
-[DuckLake](https://ducklake.select/) is a data-lake table format and a set of
-DuckDB extensions. A table can remain in standard Parquet files in object
-storage while a small database keeps the metadata needed to find and update
-it.
+Because the two are separate, you can create, replace, or remove compute
+without touching your data. The tables stay where they are.
 
-In this OpenEverest setup:
+## From a PostgreSQL table to analysis
 
-- PostgreSQL stores the DuckLake catalog: schemas, tables, snapshots, and file
-  references.
-- S3-compatible storage stores the Parquet data.
-- DuckDB reads and writes the DuckLake tables.
+To see the whole path, I took a PostgreSQL table with 600 support tickets
+(region, plan, category, response time, satisfaction score, and so on) and
+moved it into a lakehouse.
 
-The catalog tells DuckDB which object files belong to a table at a particular
-point in time. That gives a collection of files the behavior people expect
-from a table: transactions, schema history, snapshots, and concurrent query
-semantics.
+### 1. Create the lakehouse
 
-DuckDB and DuckLake are not competing choices. DuckDB is the SQL and vectorized
-execution engine. DuckLake is one way to organize durable tables so multiple
-DuckDB workers can use them.
-
-## What OpenEverest adds
-
-Running DuckDB manually is easy. Operating the surrounding pieces is the hard
-part: where is the catalog, which S3 prefix belongs to the table, who can
-connect, where do temporary credentials live, how is compute exposed, and what
-happens when an import is retried?
-
-The OpenEverest provider and plugin answer those questions with a clear
-division of responsibility.
-
-`provider-ducklake` owns the durable lakehouse contract. It creates the
-PostgreSQL database, role, and metadata schema; chooses a dedicated object
-prefix; verifies the attachment; and publishes a versioned connection Secret.
-It also owns inventory, backup and recovery coordination, and guarded
-maintenance operations.
-
-`plugin-duckdb` owns compute and access. It reconciles DuckDB endpoints,
-exposes a bounded query API, manages read-only and ReadWrite workloads, runs
-declarative jobs, and contributes the Explorer to OpenEverest. It consumes the
-provider's contract without receiving a separate, browser-visible copy of the
-catalog and S3 credentials.
-
-The flow looks like this:
-
-![How DuckLake, DuckDB, and OpenEverest connect](ducklake-flow.svg)
-
-The separation matters. A lakehouse can exist with zero active query
-containers. A read endpoint can be replaced without touching the Parquet
-files. A writer can be created for one import and protected with a Lease while
-analysts continue to read from separate compute.
-
-## A real example: support operations data
-
-To exercise the whole path, I started with a PostgreSQL table containing 600
-support tickets. It had the kinds of columns an operations team actually
-needs: region, plan, category, channel, priority, timestamps, response time,
-satisfaction score, and resolution state.
-
-The goal was not to build a data platform from a slide. It was to answer
-questions from an operational table through a normal OpenEverest workflow.
-
-### Create the lakehouse
-
-The DuckLake provider appears as a regular OpenEverest provider. A lakehouse
-Instance references the PostgreSQL catalog and object storage that the
-organization already manages:
+A lakehouse is a regular OpenEverest Instance. You point it at an existing
+PostgreSQL instance for the catalog and a storage location for the files:
 
 ```yaml
 apiVersion: core.openeverest.io/v1alpha1
@@ -151,20 +96,16 @@ spec:
       version: 1.5.6
 ```
 
-The provider provisions the durable parts and runs an initialization Job. The
-Instance becomes Ready only after DuckDB has attached to the catalog and
-verified the data path.
+A moment later it shows Ready, which means DuckDB has checked that it can
+reach both the catalog and the storage. Nothing is querying yet, and no DuckDB
+is running.
 
 ![DuckLake Instance ready in OpenEverest](ducklake-instance-ready.png)
 
-There are no permanent DuckDB query Pods in this step. The provider is
-establishing a lakehouse, not quietly starting an analytics service.
+### 2. Give someone access
 
-### Give a user access
-
-DuckDB access is expressed through the OpenEverest user-management model.
-The user gets a role for endpoint access, while catalog and storage credentials
-remain in Kubernetes Secrets.
+Access is handled by the OpenEverest user management plugin. This grants the
+user `analyst` read and write access to the lakehouse:
 
 ```yaml
 apiVersion: plugin-user-management.plugins.openeverest.io/v1alpha1
@@ -180,62 +121,40 @@ spec:
     - role: readWrite
 ```
 
-That role is enough for the user to see the lakehouse through the plugin. It
-does not mean the browser receives the PostgreSQL or S3 password. Requests
-continue through the OpenEverest identity and plugin proxy, where the grant is
-checked again.
+The grant is only about using DuckDB through OpenEverest. The user never sees
+the PostgreSQL or storage passwords.
 
-### Start compute only for the work
+### 3. Start DuckDB
 
-In the Explorer, the user selects the lakehouse and creates a read-only
-endpoint. The plugin reconciles a `DuckDBEndpoint`, a Deployment, a Service,
-and an endpoint-owned query token.
-
-The endpoint uses prepared statements and bounded, read-only query execution.
-It also exposes an asynchronous API so a long query can be cancelled. Read
-replicas can scale on CPU, while the write path remains a single protected
-worker.
+In the DuckDB Explorer, you pick the lakehouse and create a read-only
+endpoint. That starts a DuckDB worker attached to the lakehouse. From there you
+can browse tables, run SQL, and cancel a long query. Read endpoints can be
+configured to add replicas automatically when demand grows.
 
 ![The DuckDB Explorer attached to a ready endpoint](explorer-ready.png)
 
-This is the compute layer DuckDB is naturally suited for. It does not need to
-be a permanent cluster in order to be useful, and several endpoints can attach
-to the same durable DuckLake state.
+### 4. Import data
 
-### Import without moving credentials into the UI
-
-For the support table, I used the Explorer's **Import data** drawer. The form
-references a PostgreSQL connection Secret and names the source and
-destination. The value of that Secret is never copied into the `DuckDBJob`,
-Pod environment, status, or browser request body.
+The **Import data** drawer copies a table from PostgreSQL into the lakehouse.
+You point it at a Kubernetes Secret that holds the connection string, so the
+password never passes through the browser. OpenEverest creates a separate
+write endpoint for the copy and shows its progress.
 
 ![PostgreSQL import drawer in the DuckDB Explorer](import-drawer.png)
 
-The plugin created a writer endpoint for the job, waited for it to become
-ready, submitted the import, and then refreshed the destination table. The
-writer is separate from the read endpoint, and the job controller keeps
-idempotency state in the target table.
+When the import finishes, the new `support_tickets` table appears in the
+Explorer.
 
-The result was visible immediately as `lake.support_tickets`, together with
-the column schema and the successful one-shot job.
+### 5. Explore
 
-### Understand a bounded sample
-
-The Explorer opened a 100-row preview from the 600-row import and selected the
-**Column Explorer** view:
+The Explorer shows a quick profile of the first 100 rows: how complete each
+column is, how many distinct values it has, and what ranges it covers. Charts
+and filters work on the same sample.
 
 ![Imported support_tickets table and Column Explorer](support-profile.png)
 
-The profile shows completeness, distinct values, ranges, and distributions.
-It is deliberately transparent about what it knows: these values come from
-the rows returned by that query, not from a hidden full-table scan.
-
-That same browser result can be searched, sorted, charted, and exported. A
-chart, histogram, or profile never issues an additional query behind the
-user's back. This keeps browser work, quotas, and expectations aligned.
-
-For a question that should be answered by DuckDB rather than the browser, the
-SQL editor stays available:
+The profile only uses the rows already in your browser, so nothing runs behind
+your back. For real answers, write SQL and let DuckDB do the heavy lifting:
 
 ```sql
 SELECT
@@ -248,45 +167,28 @@ GROUP BY category
 ORDER BY tickets DESC;
 ```
 
-The returned aggregate is small, visualizable, and exportable. Larger data is
-still processed by DuckDB at the endpoint, while the browser works on the
-bounded result.
+The small result is easy to chart or download as CSV or JSON.
 
-### See how the lakehouse changed
+### 6. See what changed
 
-DuckLake tracks snapshots in its catalog. The Explorer exposes two explicit,
-reviewed read-only entry points: **Snapshot history** and **Table inventory**.
-They submit fixed, limited metadata queries rather than exposing an arbitrary
-maintenance surface.
-
-The support-table import appeared as a new table and insertion in the snapshot
-history:
+DuckLake keeps a snapshot every time a table changes. A button in the Explorer
+shows that history. Our import appears as the table creation and its first
+insert.
 
 ![DuckLake snapshot history in the Explorer](snapshot-history.png)
 
-This is useful for investigation. It is not presented as backup, restore, or
-object rollback. Those are provider operations with different safety and
-retention rules.
+## More than a UI
 
-## The primitives are useful beyond this one UI
+The Explorer is just one way in. Applications can run queries through a client
+API. Recurring imports from PostgreSQL, CSV, JSON, or Parquet can be declared as
+`DuckDBJob` resources, including scheduled and incremental ones. So you can
+start by exploring by hand and automate whatever turns out to be useful.
 
-The Explorer is the friendly path, not the only path. The DuckDB plugin also
-provides a versioned client API and a `DuckDBJob` resource.
+## Try it
 
-Applications can submit prepared queries through the client API. Pipelines
-can declare one-shot or scheduled PostgreSQL, CSV, JSON, and Parquet imports,
-plus bounded exports. Incremental PostgreSQL imports use an explicit
-watermark and deterministic tie-breaker, while retries use transactional
-idempotency checkpoints.
-
-This makes the system composable. A team can start with a manually explored
-table, turn the proven query into an application call, or declare a recurring
-import later without changing the ownership of the catalog and files.
-
-## Install the 0.1.0 releases
-
-The extensions are installed through the same OCI Helm path used by the rest
-of the OpenEverest ecosystem:
+You need OpenEverest v2, a PostgreSQL instance for the catalog (we use
+CloudNativePG), S3-compatible storage registered as an OpenEverest
+BackupStorage, and the User Management plugin for access grants.
 
 ```bash
 helm install provider-ducklake \
@@ -301,56 +203,37 @@ helm install plugin-duckdb \
   --set openeverest.enabled=true
 ```
 
-The provider expects an OpenEverest catalog dependency and an
-S3-compatible BackupStorage. It does not install CloudNativePG or silently
-create a bucket. The plugin can also be installed outside OpenEverest as a
-standalone Kubernetes controller, while OpenEverest mode adds discovery,
-identity, grants, the backend, and the UI.
+The provider does not install PostgreSQL or create a bucket for you. The DuckDB
+plugin can also run on its own as a standalone Kubernetes controller, without
+OpenEverest.
 
-- [`provider-ducklake` v0.1.0](https://github.com/openeverest/provider-ducklake/releases/tag/v0.1.0)
-- [`plugin-duckdb` v0.1.0](https://github.com/openeverest/plugin-duckdb/releases/tag/v0.1.0)
+Release notes: [provider-ducklake v0.1.0](https://github.com/openeverest/provider-ducklake/releases/tag/v0.1.0)
+and [plugin-duckdb v0.1.0](https://github.com/openeverest/plugin-duckdb/releases/tag/v0.1.0).
 
-## A clear line around 0.1.0
+## What to expect from 0.1.0
 
-The first release is meant to be understandable, not unlimited. Read endpoints
-use explicit CPU scaling bounds and are not presented as scale-to-zero.
-ReadWrite compute is a Lease-protected singleton. Browser operations work on
-bounded samples. Incremental PostgreSQL movement is watermark-based rather
-than CDC. Storage capabilities remain `verified` or `unknown`; an unknown
-backend is never silently treated as certified.
+This is an early release, so we kept the promises small:
 
-The provider also keeps backup and recovery language precise. A catalog backup
-combined with retained Parquet objects is a recovery contract, not a promise
-that arbitrary object-store lifecycle rules or deleted versions can be
-reconstructed.
+- Read endpoints can scale with CPU, but they do not scale to zero yet. Writes
+  go through a single endpoint at a time.
+- Incremental imports pick up rows added after the last run, using a column you
+  choose, such as an increasing ID or timestamp. They are not continuous
+  replication, so deletes and in-place changes are not copied.
+- We have tested SeaweedFS and a pinned MinIO release. Other S3-compatible
+  storage may work, but it is not promised yet.
+- Backups pair a catalog backup with the retained data files. Restoring creates
+  a new lakehouse rather than overwriting an existing one.
 
-Those boundaries are what make the extensions useful as primitives. OpenEverest
-does not need to become a lakehouse product with a single, monolithic lifecycle.
-It needs to keep the durable state, identity, compute, and jobs visible and
-composable.
+## What is next
 
-## Why this is a good fit for OpenEverest
+We want to let the DuckDB plugin run compute in the cloud as well, so heavier
+workloads can scale beyond your cluster while OpenEverest keeps managing access
+and the durable DuckLake connection. That is a direction, not part of 0.1.0.
+We also plan to verify more storage backends and keep tightening upgrade and
+recovery testing.
 
-DuckLake gives the lakehouse a clear durable shape: catalog plus Parquet.
-DuckDB gives it a lightweight compute engine. OpenEverest gives users the
-control plane, identity, lifecycle, and UI that connect the two.
-
-The result is a path from an everyday operational table to an inspectable
-analytical table without first deploying an always-on analytics stack. Teams
-can start with one investigation, keep the pieces they need, and turn the
-same primitives into a repeatable pipeline later.
-
-We also plan to extend the DuckDB plugin beyond Kubernetes-hosted compute.
-The same endpoint, query, and job contracts could target cloud or serverless
-workers when a workload needs more scale, while OpenEverest continues to
-manage identity, desired state, and the durable DuckLake connection. That is a
-direction for the plugin, not a capability claimed by the 0.1.0 release.
-
-That is the broader direction for OpenEverest v2: a small core, focused
-providers, and plugins that make real workflows visible without taking
-ownership of everything behind them.
-
-If you want to try it, start with the
-[DuckLake provider](https://github.com/openeverest/provider-ducklake), the
-[DuckDB plugin](https://github.com/openeverest/plugin-duckdb), and the
-[OpenEverest v2 quickstart](https://openeverest.io/docs/next/quick-install/).
+If you try it, we would love to hear what works and what is missing. Find us in
+the `#openeverest-users` channel on the
+[CNCF Slack](https://cloud-native.slack.com/archives/C09RRGZL2UX), or open an
+issue in the [provider](https://github.com/openeverest/provider-ducklake) or
+[plugin](https://github.com/openeverest/plugin-duckdb) repository.
