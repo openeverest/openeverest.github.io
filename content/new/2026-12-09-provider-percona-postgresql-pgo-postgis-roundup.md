@@ -14,7 +14,7 @@ The Percona PostgreSQL provider shipped a broad v0.7.3 batch, headlined by PostG
 
 Also in this release:
 
-- **PGO 3.1.1 support.** The provider now supports Percona's PostgreSQL Operator 3.1.1, bringing the operator's latest fixes and improvements to clusters managed through OpenEverest.
+- **PGO 3.1.1 support.** The provider now supports Percona's PostgreSQL Operator 3.1.1, bringing the operator's latest fixes, PostgreSQL versions 18.7 and 19 + improvements to clusters managed through OpenEverest. 
 - **OpenShift restricted-v2 and restricted PSS.** The provider now runs on OpenShift's `restricted-v2` pod security profile and the restricted pod security standard — no more policy exceptions for hardened namespaces.
 - **Typed mirrored backups.** Mirrored backups now carry an explicit type, making it clearer which backup kind you are restoring from when the same object is mirrored across targets.
 - **Stricter cluster wizard validation.** The cluster wizard now requires the engine node count and disk size up front, preventing incomplete cluster definitions that would otherwise surface later as deployment errors.
