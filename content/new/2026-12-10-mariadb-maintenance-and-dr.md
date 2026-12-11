@@ -8,7 +8,7 @@ topics:
  - openeverest
  - releases
 link: https://github.com/openeverest/provider-mariadb/releases/tag/v0.3.2
-summary: The MariaDB provider rounds out day-2 operations: data-plane updates now wait for maintenance approval with an upgrade preflight check, backups can be imported from storage for disaster recovery, and the provider runs under OpenShift restricted-v2.
+summary: "The MariaDB provider rounds out day-2 operations: data-plane updates now wait for maintenance approval with an upgrade preflight check, backups can be imported from storage for disaster recovery, and the provider runs under OpenShift restricted-v2."
 ---
 
 The OpenEverest MariaDB provider adds a maintenance gate for data-plane updates: version upgrades no longer roll out on their own — they hold for explicit maintenance approval and run an upgrade preflight first, so you can review and abort before anything touches your running cluster. Release-to-release upgrades are covered end to end.
