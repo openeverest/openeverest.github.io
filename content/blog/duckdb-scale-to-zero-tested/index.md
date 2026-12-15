@@ -1,7 +1,7 @@
 ---
 title: "DuckDB on Kubernetes, Only When You Query It"
 date: 2026-12-15T18:30:00+03:00
-draft: true
+draft: false
 toc: true
 image:
   url: blog-duckdb-to-zero.png
