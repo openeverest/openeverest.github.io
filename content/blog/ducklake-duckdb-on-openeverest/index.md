@@ -1,6 +1,6 @@
 ---
 title: "DuckDB and DuckLake Come to OpenEverest"
-date: 2026-12-08T21:30:00+03:00
+date: 2026-12-08T18:30:00+03:00
 draft: false
 image:
   url: openeverest-duckdb-intro.png
@@ -28,8 +28,6 @@ If you have ever wanted to answer questions about operational data without
 standing up a separate analytics platform, this is for you. Version 0.1.0 of
 both extensions is available today.
 
-> These are early releases for OpenEverest v2. They are ready to try and build
-> on, but we keep the promises small. More on that near the end.
 
 ## DuckDB and DuckLake in a minute
 
