@@ -2,7 +2,7 @@
 title: "Breaking SeaweedFS on Purpose: Filer HA under S3 Load"
 date: 2026-12-11T00:00:00
 image:
-  url: blog-seaweedfs-filer-ha.jpg
+    url: blog-seaweedfs-filer-ha.jpeg
 authors:
   - adityapimpalkar
 tags:
