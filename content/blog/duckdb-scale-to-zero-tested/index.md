@@ -2,8 +2,9 @@
 title: "DuckDB on Kubernetes, Only When You Query It"
 date: 2026-12-15T18:30:00+03:00
 draft: true
+toc: true
 image:
-  url: scale-to-zero-cover.svg
+  url: blog-duckdb-to-zero.png
   attribution:
 authors:
   - spron-in
@@ -87,10 +88,55 @@ zero. Then I kept one worker warm and repeated the query twenty times.
 
 ![Five cold requests took a median of 13.77 seconds, while twenty warm requests took a median of 250 milliseconds.](cold-warm-latency.svg)
 
-| State | Runs | Median | Range |
-| --- | ---: | ---: | ---: |
-| First query from zero | 5 | 13.77 s | 5.16–15.38 s |
-| Worker already warm | 20 | 250 ms | 212–392 ms |
+<style>
+.duckdb-results{margin:1.75rem 0 2rem;overflow-x:auto;border:1px solid #dce3ee;border-radius:14px;background:#fff;box-shadow:0 8px 24px rgba(22,22,65,.06)}
+.duckdb-results table{width:100%;min-width:560px;margin:0;border-collapse:collapse;font-size:.95rem}
+.duckdb-results caption{padding:.9rem 1.1rem;text-align:left;color:#65758b;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#f7f9fc;border-bottom:1px solid #dce3ee}
+.duckdb-results th,.duckdb-results td{padding:.9rem 1rem;border-bottom:1px solid #e7ecf2}
+.duckdb-results th{background:#f1f5f9;color:#42536a;font-size:.78rem;letter-spacing:.05em;text-align:left;text-transform:uppercase}
+.duckdb-results th:not(:first-child),.duckdb-results td:not(:first-child){text-align:right}
+.duckdb-results tbody tr:last-child td{border-bottom:0}
+.duckdb-results td:first-child{font-weight:650;color:#16324f}
+.duckdb-results .duckdb-median{font-weight:750;color:#161641;font-variant-numeric:tabular-nums}
+.duckdb-range{color:#65758b;white-space:nowrap;font-variant-numeric:tabular-nums}
+.duckdb-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;margin:2.25rem 0 0;padding:24px;border:1px solid #dce3ee;border-left:4px solid #7790de;border-radius:14px;background:#f8f9fc}
+.duckdb-cta-copy{flex:1 1 280px}
+.duckdb-cta h3{margin:0 0 6px;color:#161641;font-size:20px}
+.duckdb-cta p{margin:0;color:#526274}
+.duckdb-cta-actions{display:flex;flex-wrap:wrap;gap:10px}
+.duckdb-cta-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 16px;border-radius:8px;font-size:14px;font-weight:700;text-decoration:none}
+.duckdb-cta-primary{background:#161641;color:#fff!important}
+.duckdb-cta-secondary{border:1px solid #bfc9d8;background:#fff;color:#161641!important}
+@media(max-width:640px){.duckdb-results{margin-left:-1rem;margin-right:-1rem;border-left:0;border-right:0;border-radius:0}}
+</style>
+
+<div class="duckdb-results" role="region" aria-label="HTTP grouped aggregate latency results" tabindex="0">
+  <table>
+    <caption>Same endpoint, same grouped query</caption>
+    <thead>
+      <tr>
+        <th scope="col">Worker state</th>
+        <th scope="col">Runs</th>
+        <th scope="col">Median</th>
+        <th scope="col">Observed range</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>First query from zero</td>
+        <td>5</td>
+        <td class="duckdb-median">13.77 s</td>
+        <td class="duckdb-range">5.16–15.38 s</td>
+      </tr>
+      <tr>
+        <td>Worker already warm</td>
+        <td>20</td>
+        <td class="duckdb-median">250 ms</td>
+        <td class="duckdb-range">212–392 ms</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
 The range matters. One cold worker was ready in about three seconds. Other
 starts took around twelve to thirteen seconds before the worker became ready.
@@ -198,9 +244,10 @@ spec:
         memory: 2Gi
 ```
 
-In the OpenEverest Explorer, the same choice is exposed as **Sleep when
-idle**. The endpoint still shows `Sleeping`, `Starting`, `Ready`, or
-`Unavailable`, and the Run action remains available while it is sleeping.
+In the DuckDB Explorer—the query workspace added to the OpenEverest UI by
+the plugin—the same choice is exposed as **Sleep when idle**. The endpoint
+still shows `Sleeping`, `Starting`, `Ready`, or `Unavailable`, and the Run
+action remains available while it is sleeping.
 
 KEDA is intentionally optional. If the KEDA ScaledObject API is unavailable,
 the controller reports an unavailable activation state and retains worker
@@ -247,3 +294,15 @@ of your traffic. A dashboard that runs every ten minutes can tolerate a very
 different wake-up cost from an interactive notebook. The implementation keeps
 that trade-off in the endpoint spec rather than hiding it in a separate
 analytics service.
+
+<section class="duckdb-cta" aria-labelledby="duckdb-cta-title">
+  <div class="duckdb-cta-copy">
+    <h3 id="duckdb-cta-title">Explore the stack</h3>
+    <p>OpenEverest, the DuckLake provider, and the DuckDB plugin are developed as independent open source projects.</p>
+  </div>
+  <div class="duckdb-cta-actions">
+    <a class="duckdb-cta-primary" href="https://github.com/openeverest/openeverest">OpenEverest on GitHub</a>
+    <a class="duckdb-cta-secondary" href="https://github.com/openeverest/provider-ducklake">DuckLake provider</a>
+    <a class="duckdb-cta-secondary" href="https://github.com/openeverest/plugin-duckdb">DuckDB plugin</a>
+  </div>
+</section>
