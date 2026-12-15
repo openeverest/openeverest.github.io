@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Scale DuckDB compute to zero on OpenEverest</title>
+  <desc id="desc">A stable HTTP and PostgreSQL client connects to an always-on activation gateway while KEDA scales DuckDB workers between zero and the configured maximum. DuckLake catalog and object data remain durable.</desc>
+  <rect width="1200" height="630" fill="#ffffff"/>
+  <style>
+    text { font-family: Inter, ui-sans-serif, system-ui, sans-serif; fill: #16324f; }
+    .muted { fill: #65758b; }
+    .axis { stroke: #dce4ea; stroke-width: 1; }
+    .label { font-size: 13px; }
+    .small { font-size: 12px; }
+  </style>
+
+<rect x="0" y="0" width="1200" height="630" rx="28" fill="#f3f7fa"/>
+<circle cx="1060" cy="95" r="170" fill="#d9f2ed"/>
+<circle cx="1130" cy="520" r="230" fill="#fff0df"/>
+<text x="70" y="82" font-size="26" font-weight="700" fill="#159d8c">OPENEVEREST</text>
+<text x="70" y="147" font-size="54" font-weight="800">DuckDB only when you query it</text>
+<text x="70" y="190" font-size="23" class="muted">Keep the DuckLake data. Let the query workers sleep.</text>
+
+<rect x="70" y="250" width="255" height="235" rx="22" fill="#ffffff" stroke="#dce4ea" stroke-width="2"/>
+<text x="100" y="291" font-size="18" font-weight="700">Stable client</text>
+<rect x="108" y="325" width="178" height="52" rx="12" fill="#16324f"/>
+<text x="197" y="358" font-size="17" font-weight="700" text-anchor="middle" style="fill:#ffffff">HTTP / psql</text>
+<text x="100" y="423" font-size="15" class="muted">same Service address</text>
+<path d="M325 367 H405" stroke="#1976a2" stroke-width="5"/>
+<path d="M394 356 L405 367 L394 378" fill="none" stroke="#1976a2" stroke-width="5"/>
+
+<rect x="405" y="250" width="310" height="235" rx="22" fill="#ffffff" stroke="#159d8c" stroke-width="3"/>
+<text x="440" y="291" font-size="18" font-weight="700">Activation gateway</text>
+<text x="440" y="328" font-size="16" class="muted">always on · buffers the first request</text>
+<circle cx="470" cy="385" r="35" fill="#159d8c" opacity=".14"/>
+<path d="M470 357 V389 H497" fill="none" stroke="#159d8c" stroke-width="7" stroke-linecap="round"/>
+<text x="525" y="382" font-size="42" font-weight="800" fill="#159d8c">1</text>
+<text x="525" y="411" font-size="15" class="muted">small pod stays ready</text>
+<path d="M715 367 H790" stroke="#ef8b39" stroke-width="5"/>
+<path d="M779 356 L790 367 L779 378" fill="none" stroke="#ef8b39" stroke-width="5"/>
+
+<rect x="790" y="250" width="340" height="235" rx="22" fill="#ffffff" stroke="#dce4ea" stroke-width="2"/>
+<text x="825" y="291" font-size="18" font-weight="700">DuckDB workers</text>
+<rect x="825" y="325" width="116" height="55" rx="12" fill="#fff5ec" stroke="#ef8b39" stroke-width="2"/>
+<text x="883" y="359" font-size="30" font-weight="800" text-anchor="middle" fill="#ef8b39">0</text>
+<text x="960" y="350" font-size="16" font-weight="700">sleeping</text>
+<text x="960" y="373" font-size="14" class="muted">after idle timeout</text>
+<path d="M825 421 H1090" stroke="#dce4ea" stroke-width="2"/>
+<text x="825" y="452" font-size="16" class="muted">KEDA wakes 1…N workers on demand</text>
+
+<text x="70" y="575" font-size="19" font-weight="700">DuckLake stays durable: PostgreSQL catalog + Parquet objects in S3.</text>
+
+</svg>
