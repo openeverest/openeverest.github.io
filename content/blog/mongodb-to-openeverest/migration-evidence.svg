@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="410" viewBox="0 0 1200 410" role="img" aria-labelledby="title desc">
+  <title id="title">MongoDB migration path through OpenEverest</title>
+  <desc id="desc">A source MongoDB deployment sends a full load and ongoing changes through the OpenEverest Migrations plugin to an OpenEverest MongoDB target.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0 0L6 3 0 6" fill="none" stroke="#7c8798" stroke-width="1.2"/>
+    </marker>
+    <style>
+      .label { font: 650 23px Inter, Arial, sans-serif; fill: #252544; }
+      .body { font: 17px Inter, Arial, sans-serif; fill: #5f6b7d; }
+      .meta { font: 15px Inter, Arial, sans-serif; fill: #7a8494; }
+    </style>
+  </defs>
+  <rect width="1200" height="410" rx="20" fill="#fafbfc"/>
+
+  <rect x="62" y="68" width="292" height="172" rx="14" fill="#fff" stroke="#dfe4eb" stroke-width="1.5"/>
+  <text x="90" y="116" class="label">Source MongoDB</text>
+  <text x="90" y="153" class="body">Atlas, Ops Manager,</text>
+  <text x="90" y="178" class="body">or self-managed</text>
+  <text x="90" y="211" class="meta">Applications keep writing</text>
+
+  <line x1="368" y1="160" x2="440" y2="160" stroke="#7c8798" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="404" y="120" text-anchor="middle" class="meta">
+    <tspan x="404">full load</tspan>
+    <tspan x="404" dy="18">+ CDC</tspan>
+  </text>
+
+  <rect x="454" y="68" width="292" height="172" rx="14" fill="#edf4fb" stroke="#cbdbea" stroke-width="1.5"/>
+  <text x="482" y="116" class="label">Migrations plugin</text>
+  <text x="482" y="153" class="body">Percona ClusterSync</text>
+  <text x="482" y="178" class="body">for MongoDB</text>
+  <text x="482" y="211" class="meta">Copy, replicate, cut over</text>
+
+  <line x1="760" y1="154" x2="832" y2="154" stroke="#7c8798" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="796" y="137" text-anchor="middle" class="meta">mongos</text>
+
+  <rect x="846" y="68" width="292" height="172" rx="14" fill="#f3f8f5" stroke="#d2e3da" stroke-width="1.5"/>
+  <text x="874" y="116" class="label">OpenEverest target</text>
+  <text x="874" y="153" class="body">Replica set or shards</text>
+  <text x="874" y="178" class="body">Users, metrics, backups</text>
+  <text x="874" y="211" class="meta">Managed in the same UI</text>
+
+  <text x="62" y="316" class="label">Verified in a two-shard MongoDB 8.0 test</text>
+  <text x="62" y="352" class="body">20,001 documents · both target shards populated · shard key preserved · unique index restored · temporary user removed</text>
+</svg>
