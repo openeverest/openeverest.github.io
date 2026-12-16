@@ -29,6 +29,8 @@ The [Migrations plugin](https://github.com/openeverest/plugin-migrations) closes
 
 This post walks through that workflow.
 
+![A controlled two-shard MongoDB migration copied 4,090,460 bytes and 20,001 matching documents, distributed data across both target shards, restored the unique index at cutover, and removed the temporary migration user.](migration-evidence.svg)
+
 ## What you keep
 
 | Capability | OpenEverest approach |

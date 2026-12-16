@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980" role="img" aria-labelledby="title desc">
+  <title id="title">Sharded MongoDB migration evidence</title>
+  <desc id="desc">OpenEverest migrated a two-shard MongoDB 8.0 workload with 20,001 documents and 4,090,460 bytes copied. Both target shards received data, the shard key and unique index were preserved, cutover completed, and the temporary migration user was removed.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7f9ff"/>
+      <stop offset="1" stop-color="#eef3ff"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1769e0"/>
+      <stop offset="1" stop-color="#2d8cff"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6356d9"/>
+      <stop offset="1" stop-color="#8a6ff0"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#1a2d55" flood-opacity="0.12"/>
+    </filter>
+    <marker id="arrowBlue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M 0 0 L 12 6 L 0 12 z" fill="#1769e0"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .title { font-size: 48px; font-weight: 700; fill: #13213d; }
+      .subtitle { font-size: 22px; fill: #53627d; }
+      .eyebrow { font-size: 18px; font-weight: 700; letter-spacing: 2px; fill: #1769e0; }
+      .metric { font-size: 44px; font-weight: 750; fill: #13213d; }
+      .metric-label { font-size: 18px; font-weight: 600; fill: #647089; }
+      .section { font-size: 22px; font-weight: 700; fill: #13213d; }
+      .body { font-size: 19px; fill: #44516b; }
+      .small { font-size: 16px; fill: #647089; }
+      .chip { font-size: 16px; font-weight: 700; fill: #294064; }
+      .node-label { font-size: 23px; font-weight: 700; fill: #13213d; }
+      .node-sub { font-size: 17px; fill: #647089; }
+      .mono { font-family: "SFMono-Regular", Consolas, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="980" rx="36" fill="url(#background)"/>
+  <rect x="44" y="36" width="1512" height="908" rx="30" fill="#ffffff" stroke="#dfe6f2" stroke-width="2" filter="url(#shadow)"/>
+
+  <g class="sans">
+    <text x="94" y="100" class="eyebrow">CONTROLLED END-TO-END TEST</text>
+    <text x="94" y="158" class="title">A sharded migration finished with proof, not hope</text>
+    <text x="94" y="196" class="subtitle">MongoDB 8.0, two-shard source, two-shard OpenEverest target</text>
+
+    <g transform="translate(94,232)">
+      <rect width="440" height="150" rx="22" fill="#f4f8ff" stroke="#cfe0ff" stroke-width="2"/>
+      <text x="30" y="64" class="metric">4,090,460</text>
+      <text x="30" y="98" class="metric-label">bytes copied in the full load</text>
+      <path d="M 356 38 h 38" stroke="#1769e0" stroke-width="7" stroke-linecap="round"/>
+      <path d="M 370 24 l 14 14 -14 14" fill="none" stroke="#1769e0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <g transform="translate(580,232)">
+      <rect width="440" height="150" rx="22" fill="#f7f5ff" stroke="#ddd6ff" stroke-width="2"/>
+      <text x="30" y="64" class="metric">20,001</text>
+      <text x="30" y="98" class="metric-label">documents matched on the target</text>
+      <circle cx="370" cy="50" r="22" fill="url(#purple)"/>
+      <path d="M 359 50 l 8 8 l 16 -19" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <g transform="translate(1066,232)">
+      <rect width="440" height="150" rx="22" fill="#effbf7" stroke="#c5eddf" stroke-width="2"/>
+      <text x="30" y="64" class="metric">2 / 2</text>
+      <text x="30" y="98" class="metric-label">target shards received data</text>
+      <g transform="translate(336,26)">
+        <rect width="30" height="54" rx="8" fill="#19a77a"/>
+        <rect x="42" width="30" height="54" rx="8" fill="#54caa6"/>
+      </g>
+    </g>
+
+    <text x="94" y="440" class="section">The target was built first; the plugin migrated into it</text>
+
+    <g transform="translate(94,474)">
+      <rect width="340" height="190" rx="24" fill="#f9fbff" stroke="#d6e0f0" stroke-width="2"/>
+      <rect x="28" y="32" width="72" height="72" rx="18" fill="#13213d"/>
+      <ellipse cx="64" cy="53" rx="25" ry="9" fill="#ffffff" opacity="0.95"/>
+      <path d="M 39 53 v 28 c 0 6 11 11 25 11 s 25 -5 25 -11 V 53 M 39 67 c 0 6 11 11 25 11 s 25 -5 25 -11" fill="none" stroke="#ffffff" stroke-width="5"/>
+      <text x="124" y="62" class="node-label">Source MongoDB</text>
+      <text x="124" y="92" class="node-sub">Atlas, Ops Manager, or self-managed</text>
+      <g transform="translate(28,132)">
+        <rect width="128" height="34" rx="17" fill="#e9f0ff"/>
+        <text x="64" y="23" text-anchor="middle" class="chip">rs0 + rs1</text>
+        <rect x="140" width="144" height="34" rx="17" fill="#e9f0ff"/>
+        <text x="212" y="23" text-anchor="middle" class="chip">MongoDB 8.0</text>
+      </g>
+    </g>
+
+    <path d="M 454 569 H 568" fill="none" stroke="#1769e0" stroke-width="7" marker-end="url(#arrowBlue)"/>
+    <text x="511" y="543" text-anchor="middle" class="small sans">URI + CDC</text>
+
+    <g transform="translate(590,474)">
+      <rect width="420" height="190" rx="24" fill="url(#blue)"/>
+      <text x="210" y="55" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="700" class="sans">Migrations plugin</text>
+      <text x="210" y="89" text-anchor="middle" fill="#ddebff" font-size="18" class="sans">Percona ClusterSync for MongoDB</text>
+      <g transform="translate(44,112)">
+        <rect width="102" height="42" rx="12" fill="#ffffff" opacity="0.18"/>
+        <text x="51" y="27" text-anchor="middle" class="chip" fill="#ffffff">full load</text>
+        <rect x="116" width="84" height="42" rx="12" fill="#ffffff" opacity="0.18"/>
+        <text x="158" y="27" text-anchor="middle" class="chip" fill="#ffffff">CDC</text>
+        <rect x="214" width="118" height="42" rx="12" fill="#ffffff" opacity="0.18"/>
+        <text x="273" y="27" text-anchor="middle" class="chip" fill="#ffffff">cutover</text>
+      </g>
+    </g>
+
+    <path d="M 1034 569 H 1148" fill="none" stroke="#1769e0" stroke-width="7" marker-end="url(#arrowBlue)"/>
+    <text x="1091" y="543" text-anchor="middle" class="small sans">mongos</text>
+
+    <g transform="translate(1170,474)">
+      <rect width="336" height="190" rx="24" fill="#f5fbf8" stroke="#c8ebdc" stroke-width="2"/>
+      <rect x="26" y="32" width="72" height="72" rx="18" fill="#19a77a"/>
+      <path d="M 62 45 v 46 M 48 57 l 14 -12 14 12 M 48 79 l 14 12 14 -12" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="122" y="62" class="node-label">OpenEverest</text>
+      <text x="122" y="92" class="node-sub">sharded MongoDB target</text>
+      <g transform="translate(26,132)">
+        <rect width="132" height="34" rx="17" fill="#dff5ec"/>
+        <text x="66" y="23" text-anchor="middle" class="chip">2 shards</text>
+        <rect x="146" width="138" height="34" rx="17" fill="#dff5ec"/>
+        <text x="215" y="23" text-anchor="middle" class="chip">1 mongos path</text>
+      </g>
+    </g>
+
+    <g transform="translate(94,714)">
+      <text x="0" y="0" class="section">Target distribution</text>
+      <text x="0" y="34" class="body">Shard key: <tspan class="mono">{ tenantId: "hashed" }</tspan></text>
+
+      <text x="0" y="78" class="body">rs0</text>
+      <rect x="64" y="56" width="500" height="30" rx="15" fill="#e5ebf5"/>
+      <rect x="64" y="56" width="235" height="30" rx="15" fill="url(#blue)"/>
+      <text x="584" y="78" class="body">9,401 documents</text>
+
+      <text x="0" y="126" class="body">rs1</text>
+      <rect x="64" y="104" width="500" height="30" rx="15" fill="#e5ebf5"/>
+      <rect x="64" y="104" width="265" height="30" rx="15" fill="url(#purple)"/>
+      <text x="584" y="126" class="body">10,600 documents</text>
+    </g>
+
+    <g transform="translate(920,706)">
+      <rect width="586" height="166" rx="22" fill="#f9fbff" stroke="#dbe4f2" stroke-width="2"/>
+      <text x="28" y="40" class="section">Cutover evidence</text>
+      <g transform="translate(28,64)">
+        <circle cx="10" cy="8" r="8" fill="#19a77a"/>
+        <text x="30" y="15" class="body">CDC heartbeat matched by timestamp</text>
+      </g>
+      <g transform="translate(28,102)">
+        <circle cx="10" cy="8" r="8" fill="#19a77a"/>
+        <text x="30" y="15" class="body">Unique index restored at finalization</text>
+      </g>
+      <g transform="translate(304,64)">
+        <circle cx="10" cy="8" r="8" fill="#19a77a"/>
+        <text x="30" y="15" class="body">Active delete paused PCSM</text>
+      </g>
+      <g transform="translate(304,102)">
+        <circle cx="10" cy="8" r="8" fill="#19a77a"/>
+        <text x="30" y="15" class="body">Temporary user: removed</text>
+      </g>
+    </g>
+
+    <text x="94" y="916" class="small sans">Source and target use the same MongoDB major. During the migration, the application keeps writing to the source; cutover is an explicit final step.</text>
+  </g>
+</svg>
