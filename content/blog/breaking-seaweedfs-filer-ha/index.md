@@ -24,17 +24,11 @@ So I installed `provider-seaweedfs` 0.3.1 into `everest-system` on a local 4-nod
 
 ## TL;DR
 
-With **two filers** on SeaweedFS 4.54, a graceful filer restart cost the S3 client **nothing**. A force-delete cost about **4 seconds** of failed writes; listings kept returning 200. With **one filer**, a graceful restart meant about **21 seconds** of failed S3 traffic.
+I broke a SeaweedFS cluster on purpose while an S3 client continuously read, wrote, and listed objects. The main result: *two filers make filer failures much less painful*. On SeaweedFS 4.54, a graceful restart caused no failures, while force-deleting a filer interrupted some writes for about four seconds. Listing objects kept working. With one filer, the same graceful restart stopped S3 traffic for about 21 seconds.
 
-Killing one of two S3 pods was a non-event. Deleting a volume or a master produced short PUT timeouts. Draining a node that held both a filer and a volume compounded the blip, because each component has its own PDB.
+Losing one S3 gateway did not affect the client, and all 500 objects written through one gateway were readable through the other. Master and volume failures briefly stalled writes. A node drain could also remove a filer and a volume together, since Kubernetes protects them separately.
 
-Cross-gateway consistency held: **500 of 500** objects written through one S3 pod were readable through the other.
-
-The raw logs add three caveats. Error counts track how fast requests fail, not how long the outage lasts. After a master restart, about **29 seconds** passed before a write succeeded, even though errors only spanned 17. And one write that timed out on the client had actually been stored.
-
-Along the way, admission accepted `version: "4.47"` with two filers when no component image was set — then Sync deployed exactly that unsafe combination. With an explicit `4.47` image, the same spec is rejected. That gap is real on 0.3.1.
-
-This lab is **k3d only**. Treat the numbers as one careful run, not a cloud SLO.
+One caveat matters: `provider-seaweedfs` 0.3.1 can allow SeaweedFS 4.47 with two filers when no component image is specified. Use 4.48 or newer. This was one k3d lab, so the timings show behavior, not a production SLO.
 
 ## SeaweedFS in one minute
 
@@ -644,7 +638,7 @@ If you try this and see different numbers, open an issue on [provider-seaweedfs]
 ## Try it yourself
 
 <div style="display:flex;gap:12px;margin:24px 0 40px;flex-wrap:wrap;">
-  <a href="https://openeverest.io/documentation/current/quick-install.html" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;background-color:#0aa66e;color:#fff;text-decoration:none;padding:10px 20px;border-radius:6px;font-weight:600;font-size:15px;">
+  <a href="https://openeverest.io/docs/next/quick-install/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;background-color:#0aa66e;color:#fff;text-decoration:none;padding:10px 20px;border-radius:6px;font-weight:600;font-size:15px;">
     Install OpenEverest
   </a>
   <a href="https://github.com/openeverest/provider-seaweedfs" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;background-color:#24292f;color:#fff;text-decoration:none;padding:10px 20px;border-radius:6px;font-weight:600;font-size:15px;">
