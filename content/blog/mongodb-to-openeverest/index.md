@@ -1,10 +1,10 @@
 ---
-title: "Move MongoDB to OpenEverest Without Losing the Managed Workflow"
+title: "Move MongoDB to OpenEverest, Managed Workflow Included"
 date: 2026-12-16T12:30:00
 draft: false
 image:
-  url: cover.png
-  alt: "Moving a MongoDB workload from a traditional managed setup to OpenEverest on Kubernetes"
+  url: cover.jpg
+  alt: "A pixel-art green leaf following a blue path toward an OpenEverest mountain"
 authors:
   - spron-in
 tags:
@@ -14,73 +14,88 @@ tags:
   - kubernetes
   - monitoring
   - plugins
-summary: "Run MongoDB on infrastructure you control without giving up managed migration, sharding, user management, monitoring, backup, and recovery workflows. This guide shows how to move an existing MongoDB replica set or sharded deployment into OpenEverest."
+summary: "Move a running MongoDB replica set or sharded cluster to infrastructure you control without giving up the managed UI, online migration, monitoring, users, backups, and recovery workflows."
 ---
 
-MongoDB Atlas and MongoDB Ops Manager are established ways to run MongoDB. One is a managed cloud service; the other automates MongoDB operations in an environment your organization operates. Choosing OpenEverest is not a claim that either product is broken. It is a different operating model:
+<style>
+.migration-ui{margin:2rem 0 2.5rem}
+.migration-ui figure{margin:0}
+.migration-ui img,.migration-image{display:block;width:100%;height:auto;border:1px solid #dfe4ec;border-radius:14px;background:#fff;box-shadow:0 14px 34px rgba(22,22,65,.10)}
+.migration-ui figcaption{margin:.65rem auto 0;max-width:62rem;color:#6b7280;font-size:.9rem;line-height:1.5;text-align:center}
+.migration-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1rem}
+.migration-gallery .migration-wide{grid-column:1/-1}
+.migration-gallery img{border-radius:10px;box-shadow:0 8px 22px rgba(22,22,65,.08)}
+.migration-table{margin:1.75rem 0 2.25rem;overflow-x:auto;border:1px solid #dce2ec;border-radius:14px;background:#fff;box-shadow:0 10px 28px rgba(22,22,65,.05)}
+.migration-table table{width:100%;min-width:680px;border-collapse:collapse;margin:0;font-size:.94rem;line-height:1.5}
+.migration-table th,.migration-table td{padding:.8rem 1rem;text-align:left;vertical-align:top;border-bottom:1px solid #e8ecf2}
+.migration-table tr:last-child td{border-bottom:0}
+.migration-table th{background:#f4f6fa;color:#161641;font-weight:700}
+.migration-table th:first-child,.migration-table td:first-child{width:28%;white-space:nowrap;font-weight:650;color:#161641}
+.migration-note{margin:1.75rem 0;padding:1rem 1.15rem;border-left:4px solid #1769e0;border-radius:0 10px 10px 0;background:#f5f8ff;color:#26334d}
+.migration-note strong{color:#161641}
+.migration-cta{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;margin:2.5rem 0 2rem;padding:1.5rem;border:1px solid #dce2ec;border-radius:14px;background:#f7f9fc}
+.migration-cta h2{margin:0 0 .35rem;color:#161641;font-size:1.35rem}
+.migration-cta p{margin:0;color:#5f6b7d}
+.migration-cta-actions{display:flex;flex:0 0 auto;flex-wrap:wrap;gap:.65rem}
+.migration-cta a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:.65rem 1rem;border:1px solid #161641;border-radius:7px;background:#161641;color:#fff;font-weight:650;text-decoration:none}
+.migration-cta a.secondary{background:#fff;color:#161641}
+@media(max-width:820px){.migration-cta{align-items:flex-start;flex-direction:column}.migration-cta-actions{width:100%}.migration-cta a{flex:1 1 180px}}
+@media (max-width:720px){.migration-gallery{grid-template-columns:1fr}.migration-gallery .migration-wide{grid-column:auto}.migration-table th,.migration-table td{padding:.7rem .8rem}}
+</style>
 
-- MongoDB runs on Kubernetes you control.
-- The cluster keeps the production MongoDB features your application needs.
-- OpenEverest and its providers supply the managed workflow around it.
+MongoDB Atlas and MongoDB Ops Manager solve a real problem: teams get a control plane for databases, not just MongoDB processes. OpenEverest changes who owns that control plane and where the data runs. The database runs on Kubernetes you control, while OpenEverest provides the same category of managed workflow through its web UI, providers, and plugins.
 
-The important question is not whether a Kubernetes operator can start a MongoDB pod. It can. The real question is whether the complete path is there: migrate data, preserve a sharded topology, create least-privilege application users, connect the monitoring stack, establish backups and recovery, and cut over with evidence.
+That distinction is easy to miss if OpenEverest is described only as a Kubernetes project. It is not a YAML-first experience. You provision databases, inspect topology, manage users, connect monitoring, schedule backups, restore data, and now migrate a live MongoDB workload from the UI.
 
-The [Migrations plugin](https://github.com/openeverest/plugin-migrations) closes the largest gap in that path. It uses Percona ClusterSync for MongoDB (PCSM) for the full load and ongoing change replication, while OpenEverest manages the target database and the surrounding operational integrations.
+<div class="migration-ui not-prose">
+  <figure>
+    <img src="ui-explorer.jpg" alt="OpenEverest MongoDB explorer showing databases, collections, and a query result">
+    <figcaption>OpenEverest includes a MongoDB explorer connected to the selected database cluster.</figcaption>
+  </figure>
+</div>
 
-This post walks through that workflow.
+The result is a different operating model, not an argument that Atlas or Ops Manager are broken. With OpenEverest, your team owns Kubernetes, networking, storage, capacity, and incident response. In exchange, the database, its backups, and the operational control plane stay on infrastructure and in networks you choose.
 
-![A controlled two-shard MongoDB migration copied 4,090,460 bytes and 20,001 matching documents, distributed data across both target shards, restored the unique index at cutover, and removed the temporary migration user.](migration-evidence.svg)
+## What stays in the managed workflow
 
-## What you keep
+The migration is only useful if the destination is operational after cutover. OpenEverest brings the migration into the same console used to run the cluster afterward.
 
-| Capability | OpenEverest approach |
+<div class="migration-table">
+
+| Workflow | How OpenEverest handles it |
 | --- | --- |
-| MongoDB topology | Replica set or sharded cluster, provisioned by the Percona Server for MongoDB provider |
-| Online migration | PCSM full load plus change data capture |
-| High availability | Replica-set failover managed by the Percona Operator for MongoDB |
-| Horizontal scale | Multiple shards behind mongos |
-| Access management | One `InstanceUser` per application, team, or job |
-| Observability | PMM, Prometheus, or VictoriaMetrics integrations |
-| Backup and recovery | Scheduled and on-demand backups, with point-in-time recovery where configured |
-| Infrastructure control | Your Kubernetes cluster, network, storage, cloud, or on-premises environment |
+| MongoDB topology | Provision a replica set or a sharded cluster with mongos and config servers through the MongoDB provider |
+| Online migration | Copy the initial data, follow ongoing changes with CDC, and trigger cutover with the Migrations plugin |
+| High availability | The Percona Operator for MongoDB manages replica-set failover |
+| Access management | Create a separate least-privilege `InstanceUser` for each application or job |
+| Observability | Attach PMM, Prometheus, or VictoriaMetrics integrations |
+| Backup and recovery | Schedule S3-compatible backups and restore a snapshot or a point in time |
+| Infrastructure control | Use your Kubernetes cluster, network, storage, cloud, or on-premises environment |
 
-That is the scope of “without compromise” in this article: the MongoDB workload and the day-2 workflows around it. It does not mean every service in the MongoDB Atlas ecosystem has an identical OpenEverest feature. We return to that boundary at the end.
+</div>
 
-## The architecture
+This covers the MongoDB engine and its day-2 workflow. Atlas Search, Data Federation, Atlas Functions, and other Atlas-only services are outside that core path and need a separate migration plan.
 
-The target is an OpenEverest `Instance`. The MongoDB provider turns that declaration into a Percona Server for MongoDB cluster managed by the Percona Operator for MongoDB.
+## The migration path
 
-```mermaid
-flowchart LR
-  SRC["Existing MongoDB<br/>Atlas, Ops Manager, or self-managed"]
-  MIG["OpenEverest Migrations plugin<br/>PCSM worker"]
-  DST["OpenEverest MongoDB Instance<br/>replica set or sharded"]
-  USERS["User Management plugin"]
-  MON["PMM, Prometheus, or VictoriaMetrics"]
-  BAK["Backup storage and PITR"]
+The target is an OpenEverest `Instance`. The Migrations plugin reads the source through MongoDB change streams and writes through the target's mongos endpoint. The plugin does not choose the target topology; you create that first.
 
-  SRC -->|"full load + CDC"| MIG
-  MIG -->|"target through mongos"| DST
-  USERS --> DST
-  DST --> MON
-  DST --> BAK
-```
+![A simple three-stage view of MongoDB migration from source through the OpenEverest Migrations plugin to an OpenEverest target](migration-evidence.svg)
 
-The source can be an external deployment or another OpenEverest-managed instance. The target must already exist in OpenEverest. The Migrations plugin moves data into that target; it does not choose the target topology or resize it on your behalf.
+## 1. Build the destination
 
-## Step 1: Create the target topology
+Start in the OpenEverest UI. Choose **MongoDB**, select either a replica set or a sharded cluster, and set the shard, replica, mongos, storage, and resource counts. This is a real topology decision: a sharded source does not automatically make a replica-set target sharded.
 
-This distinction matters for sharded deployments.
+<div class="migration-ui not-prose">
+  <figure>
+    <img src="ui-provisioning.jpg" alt="OpenEverest create database form with replica set and sharded topology options">
+    <figcaption>Create the MongoDB target first. Its version, topology, resources, storage, and integrations are visible in the same workflow.</figcaption>
+  </figure>
+</div>
 
-If you want the result to remain sharded, create the target as a sharded OpenEverest Instance before starting the migration:
+Keep the source and target on the same MongoDB major version. For a sharded migration, the source can have a different shard count, but PCSM recreates the logical sharding definition on the target. Shard keys and sharded collections are preserved; source-specific chunk history, balancer state, and zone history are not.
 
-1. Choose *MongoDB* in the create-instance flow.
-2. Select the `sharded` topology.
-3. Choose the intended number of shards.
-4. Set replica counts, mongos routers, config servers, storage, and resource limits.
-5. Enable TLS and choose the storage and monitoring integrations you will use after cutover.
-
-The important API shape is:
+The wizard produces an `Instance`, so the same topology remains usable through Git and automation. A compact example is:
 
 ```yaml
 apiVersion: core.openeverest.io/v1alpha1
@@ -105,38 +120,19 @@ spec:
     proxy:
       type: mongod
       replicas: 2
-    configServer:
-      type: mongod
-      replicas: 3
-      storage:
-        size: 25Gi
 ```
 
-This YAML is a topology illustration; use resource sizes and replica counts appropriate for your workload.
+Treat the example as a topology illustration, not a sizing recommendation.
 
-The migration worker connects through mongos. PCSM reads the source collection metadata and recreates sharded collections on the target. It does not turn a replica-set target into a sharded cluster automatically, and it does not treat the target's shard count as something copied from the source.
+## 2. Prepare the source
 
-If simplifying the topology is intentional, a sharded source can migrate into a replica-set target. In that case, the data arrives, but the target remains a single replica set. Do that as an explicit architecture decision, not as an accidental side effect.
+Create a dedicated source identity for migration instead of reusing the application's MongoDB user. PCSM needs source privileges equivalent to MongoDB's `backup`, `clusterMonitor`, and `readAnyDatabase` roles. Use your source platform's controls to grant those capabilities; the label can differ between Atlas, Ops Manager, and self-managed MongoDB.
 
-## Step 2: Prepare the source connection
+Before starting, confirm that the worker can reach the source from inside Kubernetes, that the source CA is available when a private CA is used, and that schema and sharding changes can be frozen until cutover. A URI that works from a laptop is not proof that a pod can reach it.
 
-For the source, create a dedicated migration user. Reusing the application user makes it harder to audit, rotate, and revoke the migration access.
+## 3. Start the migration from the UI
 
-PCSM needs source privileges equivalent to the MongoDB `backup`, `clusterMonitor`, and `readAnyDatabase` roles. Use your source platform's role controls to grant the same capabilities. The exact UI labels vary between Atlas, Ops Manager, and self-managed MongoDB.
-
-You need:
-
-- a source URI reachable from the Migrations worker;
-- the dedicated username and password;
-- the source CA certificate when the deployment uses a private CA;
-- the same MongoDB major version on source and target;
-- a plan to freeze schema and sharding changes during the migration.
-
-Network access should be tested before the migration starts. A source that is reachable from your laptop is not automatically reachable from a worker running in Kubernetes.
-
-## Step 3: Install the Migrations plugin
-
-Install the plugin from the OpenEverest Extension Hub or with Helm:
+Install the [Migrations plugin](https://github.com/openeverest/plugin-migrations) from the Extension Hub or with Helm:
 
 ```bash
 helm upgrade --install plugin-migrations \
@@ -144,87 +140,63 @@ helm upgrade --install plugin-migrations \
   --namespace everest-system
 ```
 
-Then open *Migrations* in the OpenEverest sidebar.
+Open **Migrations** in the sidebar and select MongoDB, the source connection, the prepared target, and the namespaces to copy. Namespace filters use the `database.collection` form. Starting with a narrow set makes validation easier before expanding the scope.
 
-Create a migration with:
+<div class="migration-ui not-prose">
+  <figure>
+    <img src="migration-wizard.jpg" alt="OpenEverest Migrations plugin options step for selecting namespaces and pausing after the initial sync">
+    <figcaption>The migration itself is managed in OpenEverest: choose what to copy, control the pause point, and continue to review.</figcaption>
+  </figure>
+</div>
 
-- *Engine:* MongoDB
-- *Source:* the external URI or an OpenEverest MongoDB instance
-- *Target:* the OpenEverest instance you prepared
-- *Namespaces:* for example, `shop.*`
+The optional pause after the initial sync is useful for a cautious cutover. It lets you inspect the target before the worker begins continuously applying new changes.
 
-Namespace filters are useful when a cluster hosts both application data and system data. Start narrow, validate, and expand if needed.
+## What happens behind the progress bar
 
-## What happens during the migration
+**Full load.** PCSM creates collections, creates non-unique versions of indexes where needed, copies the initial snapshot, and reconstructs sharded collections from the source metadata.
 
-The Migrations plugin drives PCSM through three useful stages:
+**Catch-up and CDC.** MongoDB change streams capture writes made while the full load runs. Once the target is current, the migration continues applying changes and reports replication progress. Write a test document on the source, require it on the target, update it, and delete it. That is more reliable than waiting for an idle source's lag value to reach a perfect zero.
 
-### 1. Full load
+**Cutover.** Stop application writes, send a final heartbeat, verify counts and critical query results, and trigger cutover. PCSM finishes catalog work during finalization, then the application can switch to the target connection. A unique index, for example, is held as non-unique while replication is active and restored as unique after writes stop.
 
-PCSM estimates the selected data set, creates collections, creates non-unique forms of indexes where required, and copies the initial snapshot.
+<div class="migration-note">
+  <strong>One small but important boundary:</strong> do not perform <code>movePrimary</code>, <code>reshardCollection</code>, <code>unshardCollection</code>, shard-key refinement, or broad index and database redesign during an active migration. Freeze topology changes until cutover.
+</div>
 
-For a sharded source and target, the worker also reads each source collection's shard key and runs the equivalent sharding operation on the target.
+## Evidence from a two-shard migration
 
-### 2. Catch-up and CDC
+We tested a MongoDB 8.0 migration between a two-shard source and a two-shard OpenEverest target. The workload contained 20,000 documents, multiple indexes, a sharded `orders` collection, and a smaller unsharded collection. A marker added after the full load reached the target, so the final result contained 20,001 documents.
 
-While the full load completes, MongoDB change streams keep track of writes that happened after the snapshot. Once the initial copy catches up, the page moves into *Replicating* and continues applying changes.
+PCSM copied 4,090,460 bytes, placed data on both target shards, recreated the `{ tenantId: "hashed" }` shard key, restored the source's unique index at cutover, and completed target finalization. The Migrations plugin also removed its temporary target identity when the migration was deleted.
 
-This is the phase to run continuous validation:
+For the source's 20,000-document baseline, data distribution came out as 9,401 documents on `rs0` and 10,600 documents on `rs1`. The exact chunk UUIDs and catalog timestamps correctly remained cluster-specific rather than being copied.
 
-- insert a test document through the application source;
-- wait for it to appear on the target;
-- verify an update and delete the same way;
-- check PCSM progress and lag in the migration details.
+## Keep the day-2 workflow visible
 
-The lag field represents time since the last replicated operation. On an idle source, do not wait for an endlessly perfect zero. A deliberate heartbeat document is a better cutover check: write it on the source, require it on the target, then stop normal writes.
+The migration UI is only one part of the experience. After the data moves, the same OpenEverest console is used to inspect topology, manage identities, observe the database, and recover it.
 
-### 3. Cutover
+<div class="migration-ui not-prose">
+  <div class="migration-gallery">
+    <figure>
+      <img src="ui-users.jpg" alt="OpenEverest database users table with roles">
+      <figcaption>Application users and operator-owned users are visible with their roles.</figcaption>
+    </figure>
+    <figure>
+      <img src="ui-metrics.jpg" alt="OpenEverest MongoDB operations-per-second and latency charts">
+      <figcaption>MongoDB operation rate and latency are available beside the database view.</figcaption>
+    </figure>
+    <figure>
+      <img src="ui-backups-pitr.jpg" alt="OpenEverest point-in-time restore dialog">
+      <figcaption>Restore a backup or choose a point inside the recovery window.</figcaption>
+    </figure>
+    <figure>
+      <img src="ui-inspector.jpg" alt="OpenEverest inspector listing MongoDB config server, shard, and mongos pods">
+      <figcaption>Inspect config servers, shard members, and mongos routers when you need infrastructure-level detail.</figcaption>
+    </figure>
+  </div>
+</div>
 
-Before cutover:
-
-1. Stop application writes to the source.
-2. Write a final heartbeat and confirm it on the target.
-3. Verify document counts and critical query results.
-4. Confirm the target's indexes, shard keys, users, monitoring, and backup storage.
-5. Trigger *Cutover* in OpenEverest.
-6. Switch the application connection to the target.
-7. Run a read/write smoke test and watch monitoring.
-
-During finalization, PCSM completes the catalog work that should happen after writes stop. One visible example is a unique index: it is held as non-unique during replication so the live copy can proceed, then restored as unique at cutover.
-
-## Verified sharded behavior
-
-We tested a two-shard MongoDB 8.0 source and target with 20,000 documents, multiple indexes, a sharded `orders` collection, and a smaller unsharded collection.
-
-The migration:
-
-- copied 4,090,460 bytes during the full load;
-- moved into CDC and applied a post-load marker;
-- recreated the source shard key `{ tenantId: "hashed" }`;
-- placed chunks and data on both target shards;
-- kept the unsharded collection and its documents;
-- restored the source's unique index at cutover;
-- completed target finalization successfully.
-
-The source's exact chunk UUIDs and catalog timestamps are not copied because they belong to the source cluster. Treat sharding as logical topology: shard keys and sharded collections matter; source-specific chunk history, balancer state, and zones should not be assumed to move.
-
-During an active migration, avoid:
-
-- `movePrimary`
-- `reshardCollection`
-- `unshardCollection`
-- `refineCollectionShardKey`
-- collection, index, and database redesigns
-
-Freeze those changes until cutover. Same-major MongoDB versions are required.
-
-## The migration user is not your application user
-
-PCSM needs a short-lived target identity with enough privileges to create collections, indexes, sharding metadata, and checkpoint state. The Migrations plugin creates that identity for the migration, uses it only for the worker, and removes it when the migration is deleted.
-
-Your applications should never use that user, the provider's connection user, or the operator's `clusterAdmin`.
-
-Create application identities with the [User Management plugin](https://github.com/openeverest/plugin-user-management). Each identity gets a generated Secret and the roles it actually needs. For example:
+PCSM creates a short-lived target identity for migration work because it must create collections, indexes, sharding metadata, and checkpoint state. Applications should not use it, the provider's connection user, or the operator's `clusterAdmin`. Create an `InstanceUser` for each service before cutover:
 
 ```yaml
 apiVersion: plugin-user-management.plugins.openeverest.io/v1alpha1
@@ -241,120 +213,33 @@ spec:
       database: shop
 ```
 
-When the plugin reconciles this object, the user becomes ready and its credentials are stored in a Secret. The same workflow gives you:
+Attach monitoring and backup storage while the migration is still running. Watching only pod readiness is not enough: the cutover window should include mongos and shard health, replica-set state, connection pressure, operation latency, replication and migration lag, slow queries, and target restarts. PMM, Prometheus, and VictoriaMetrics are alternatives or complements, not a forced single backend.
 
-- one user per service;
-- auditable role changes;
-- password rotation;
-- revocation without resetting the shared admin connection;
-- a clean deletion path when a service is retired.
+Treat the first successful target backup as a migration milestone. Verify the backup connection and retention policy, take a baseline backup, enable the intended schedule and PITR settings, and complete a restore test. Migration proves that the data arrived; restore testing proves that it can be recovered under pressure.
 
-This is the right point to replace temporary migration credentials in connection strings and Secrets. The migration source account can be revoked after the final validation.
+## The cutover sequence
 
-## Attach monitoring before cutover
+A useful production cutover is deliberately boring. The target topology and capacity have been reviewed, source and target versions match, network and TLS trust are verified, the selected namespaces have been counted, and shard keys and indexes match. Continuous writes have been observed on the target. Application users, monitoring, a baseline backup, and a restore test are already in place.
 
-Do not wait until after the application switches to discover that the target is healthy only in Kubernetes terms. Attach observability while the migration is still running.
+At the cutover boundary, stop source writes, send and confirm the final heartbeat, complete PCSM finalization, switch the application to the OpenEverest target, run a read/write smoke test, and keep monitoring open. Revoke the source migration account only after the final validation.
 
-OpenEverest supports separate monitoring integrations:
+## Make the boundaries explicit
 
-- *PMM* for MongoDB dashboards, query analytics, and operational views;
-- *Prometheus* when your platform already owns Prometheus and alerting;
-- *VictoriaMetrics* for the same native metrics model with a VictoriaMetrics backend.
+OpenEverest takes over the target database and the surrounding operational workflow, but it does not make infrastructure ownership disappear. Your team still owns the Kubernetes platform, storage, upgrades, incident response, and recovery tests. MongoDB support also remains part of the commercial or community agreement you choose.
 
-Install the integration from the Extension Hub, create its `MonitoringDestination`, and attach the destination to the target Instance:
+Atlas-only services must be mapped separately, Ops Manager alerting and runbooks need explicit equivalents, and schema or topology changes should not be mixed into the CDC window. Cross-major migration is also outside this path: match the MongoDB major version first and plan a version upgrade as a separate change.
 
-```yaml
-spec:
-  monitoring:
-    destinations:
-      - name: prometheus
-        destinationRef:
-          name: prometheus-prod
-      - name: pmm
-        destinationRef:
-          name: pmm-prod
-```
+That is the practical alternative to Atlas or Ops Manager: not "manage everything by hand," but keep MongoDB, its data, and the control plane open, modular, and replaceable—while the team works through a real UI before, during, and after the move.
 
-For the cutover window, watch:
+<div class="migration-cta not-prose">
+  <div>
+    <h2>Plan your MongoDB move</h2>
+    <p>Try OpenEverest in your cluster, or review the topology and cutover plan with a maintainer.</p>
+  </div>
+  <div class="migration-cta-actions">
+    <a href="https://openeverest.io/docs/next/quick-install/">Try OpenEverest</a>
+    <a class="secondary" href="https://talk.openeverest.tech/30min">Talk to a maintainer</a>
+  </div>
+</div>
 
-- mongos and shard health;
-- replica-set member state;
-- available connections and pool pressure;
-- operation latency and queue depth;
-- replication and migration lag;
-- cache, memory, CPU, and storage growth;
-- slow or regressed queries;
-- target errors and restarts.
-
-The monitoring backends are alternatives or complements, not one forced observability stack.
-
-## Re-establish backup and recovery
-
-Treat the first successful target backup as a migration milestone, not a cleanup task.
-
-On the target:
-
-1. Attach the intended S3-compatible backup storage.
-2. Verify the backup connection and retention policy.
-3. Take an on-demand baseline backup.
-4. Enable the backup schedule and PITR settings you intend to operate.
-5. Perform a restore test before declaring the migration complete.
-
-The migration proves the new database contains the right data. A restore test proves you can recover it under pressure.
-
-## What to migrate from Atlas or Ops Manager
-
-The data path is the same for a replica set or a sharded cluster:
-
-```text
-Source MongoDB
-  -> dedicated read/backup source user
-  -> full load
-  -> continuous change replication
-  -> heartbeat reaches target
-  -> source writes stop
-  -> cutover
-  -> application uses OpenEverest target
-```
-
-Atlas and Ops Manager continue to be responsible for the source during the migration. OpenEverest becomes responsible for the target, and the migration worker is the bridge.
-
-That gives teams a practical way to move from a vendor-operated or separately managed MongoDB control plane to a Kubernetes control plane without replacing the application's MongoDB client model.
-
-## Honest boundaries
-
-Some tradeoffs remain, and they should be part of the plan:
-
-- *Infrastructure ownership stays with you.* Kubernetes, networking, storage, capacity, upgrades, incident response, and recovery testing are now part of your operating model.
-- *MongoDB support is part of the agreement you choose.* OpenEverest is open source; the underlying database, operator, Kubernetes platform, and support contracts still need an owner.
-- *Atlas-only services are outside the core migration.* If the application uses Atlas Search, Data Federation, Atlas Functions, or another cloud-specific service, migrate or replace that dependency separately.
-- *Ops Manager workflows may have local equivalents to reproduce.* Alert policies, deployment automation, access workflows, and runbooks should be mapped rather than assumed.
-- *Topology changes are not part of CDC.* Freeze schema and shard-key work until cutover.
-- *Cross-major migration is not supported by this path.* Match the MongoDB major version and plan the major upgrade separately.
-
-These are operating-model differences, not reasons to hide the work. A good migration plan names them.
-
-## The final checklist
-
-Before switching production traffic, require all of the following:
-
-- Target topology and capacity reviewed
-- Source and target MongoDB major versions matched
-- Network path and TLS trust verified
-- Source migration account created with the required read privileges
-- Selected namespaces migrated and counted
-- Shard keys and indexes verified on the target
-- Continuous source writes observed on the target
-- Application users created with least privilege
-- Monitoring destination live and alerting
-- Baseline backup complete
-- Restore test complete
-- Final heartbeat confirmed after stopping source writes
-- Application connection changed and smoke-tested
-- Source migration account revoked
-
-The outcome is a production MongoDB cluster on infrastructure you control, with a visible migration process and the same operational workbench before and after the switch.
-
-That is the useful alternative to Atlas or Ops Manager: not “manage everything by hand,” but keep the control plane open, modular, and replaceable while the database runs under your policies.
-
-*MongoDB, MongoDB Atlas, and Ops Manager are trademarks of MongoDB, Inc. Percona, Percona Server for MongoDB, Percona ClusterSync for MongoDB, and Percona Monitoring and Management are trademarks of Percona, LLC. OpenEverest is not affiliated with, endorsed by, or sponsored by MongoDB, Inc. or Percona, LLC. These names are used only to identify products and compare documented deployment workflows.*
+*UI screenshots are from the OpenEverest MongoDB experience and are shown here to explain the product workflow. MongoDB, MongoDB Atlas, and Ops Manager are trademarks of MongoDB, Inc. Percona, Percona Server for MongoDB, Percona ClusterSync for MongoDB, and Percona Monitoring and Management are trademarks of Percona, LLC. OpenEverest is not affiliated with, endorsed by, or sponsored by MongoDB, Inc. or Percona, LLC.*
