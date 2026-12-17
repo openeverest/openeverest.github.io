@@ -1,0 +1,7 @@
+{{- /*
+  1,000-star constellation with stargazer hover cards:
+
+    {{< star-constellation-1000 id="optional-unique-id" >}}
+*/ -}}
+{{- $id := .Get "id" | default (printf "star-constellation-%d" .Ordinal) -}}
+{{- partial "star-constellation-1000.html" (dict "id" $id) -}}

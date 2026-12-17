@@ -1,0 +1,44 @@
+{{- $id := .id | default "star-constellation-1000" -}}
+{{- $css := resources.Get "css/star-constellation.css" | minify | fingerprint -}}
+{{- $js := resources.Get "js/star-constellation.js" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+<section
+  class="star-constellation"
+  id="{{ $id }}"
+  data-star-constellation
+  data-stargazers-url="/data/stargazers.json"
+  aria-labelledby="{{ $id }}-title"
+>
+  <header class="star-constellation__header">
+    <div>
+      <h2 class="star-constellation__title" id="{{ $id }}-title">Meet the people behind every star</h2>
+    </div>
+  </header>
+
+  <div class="star-constellation__stage">
+    <canvas
+      class="star-constellation__canvas"
+      data-star-canvas
+      role="img"
+      aria-label="One thousand animated stars forming the number 1000. Hover over or tap a star to meet a stargazer."
+    ></canvas>
+    <p class="star-constellation__hint" data-star-hint>Hover or tap a star</p>
+  </div>
+
+  <div class="star-constellation__detail-wrap">
+    <div class="star-constellation__detail" data-star-detail aria-live="polite">
+      <img class="star-constellation__detail-avatar" data-star-avatar alt="" hidden>
+      <div class="star-constellation__detail-copy">
+        <p class="star-constellation__detail-label" data-star-label>1,000 stargazers</p>
+        <h3 data-star-detail-title>Find yourself among the stars</h3>
+        <p data-star-detail-text>Each point represents someone who starred OpenEverest on GitHub.</p>
+        <a data-star-detail-link href="https://github.com/openeverest/openeverest">View OpenEverest on GitHub</a>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <p>OpenEverest has reached 1,000 GitHub stars. Thank you to every person who supported the project.</p>
+  </noscript>
+</section>
+<script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>

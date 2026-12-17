@@ -54,17 +54,10 @@ jobs:
           # Organization PAT (ROBOT_TOKEN) with `Metadata: Read` on
           # openeverest/openeverest — that's the only scope the /stargazers
           # endpoint requires. Since 2026-06-30 the endpoint no longer
-          # accepts unauthenticated requests. If the secret is missing
-          # (e.g. on a fork's PR build) we keep any pre-existing static JSON
-          # so the page still renders — just with slightly stale data.
+          # accepts unauthenticated requests. The snapshot is generated
+          # before Hugo so browser visitors never call the GitHub API.
           STARGAZERS_TOKEN: ${{ secrets.ROBOT_TOKEN }}
-        run: |
-          if [ -z "${STARGAZERS_TOKEN}" ]; then
-            echo "ROBOT_TOKEN is not set — skipping stargazers refresh."
-            echo "The Stargazers page will fall back to the committed static/data/stargazers.json (if any)."
-            exit 0
-          fi
-          ./hack/fetch_stargazers.sh
+        run: ./hack/fetch_stargazers.sh
       - name: Build the site
         run: |
           hugo \
