@@ -68,6 +68,7 @@
     let particles = [];
     let stargazers = [];
     let selectedIndex = -1;
+    let selectionLocked = false;
     let frame = 0;
     let visible = true;
     let startedAt = performance.now();
@@ -198,9 +199,9 @@
       if (reducedMotion) draw(performance.now());
     }
 
-    function nearestParticle(x, y) {
+    function nearestParticle(x, y, hitRadius = 18) {
       let nearest = -1;
-      let distance = 18;
+      let distance = hitRadius;
       particles.forEach((particle, index) => {
         const nextDistance = Math.hypot(particle.x - x, particle.y - y);
         if (nextDistance < distance) {
@@ -212,6 +213,8 @@
     }
 
     function handlePointer(event) {
+      if (selectionLocked && event.type === 'pointermove') return;
+
       const rect = canvas.getBoundingClientRect();
       pointer = {
         x: event.clientX - rect.left,
@@ -219,8 +222,26 @@
         active: true,
       };
       if (!reducedMotion && performance.now() - startedAt < 1600) return;
-      const index = nearestParticle(pointer.x, pointer.y);
-      if (index >= 0) showPerson(index);
+      const index = nearestParticle(pointer.x, pointer.y, event.type === 'pointerdown' ? 30 : 18);
+      if (index >= 0) {
+        showPerson(index);
+        if (event.type === 'pointerdown') {
+          selectionLocked = true;
+          hint.textContent = 'Profile selected — click empty space to unlock';
+        }
+      } else if (event.type === 'pointerdown') {
+        selectionLocked = false;
+        selectedIndex = -1;
+        label.textContent = `${stargazers.length.toLocaleString()} stargazers`;
+        title.textContent = 'Find yourself among the stars';
+        text.textContent = 'Each point represents someone who starred OpenEverest on GitHub.';
+        avatar.hidden = true;
+        avatar.removeAttribute('src');
+        link.href = 'https://github.com/openeverest/openeverest';
+        link.textContent = 'View OpenEverest on GitHub';
+        hint.textContent = 'Hover a star or click to select';
+        if (reducedMotion) draw(performance.now());
+      }
     }
 
     async function loadStargazers() {
