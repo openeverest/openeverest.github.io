@@ -1,10 +1,10 @@
 ---
 title: "PgBouncer on Kubernetes: What It Pools, What It Routes, and What Can Break"
-date: 2026-12-17T18:30:00Z
+date: 2026-12-18T00:00:00Z
 draft: false
 toc: true
 image:
-  url: pgbouncer-connection-churn-tps.png
+  url: pgbouncer-blog.png
 authors:
   - spron-in
 tags:
@@ -48,22 +48,33 @@ practical questions:
 
 ## What we tested
 
-The test used PostgreSQL 18 and PgBouncer 1.26 on a three-node Kubernetes
-cluster:
+<div class="pgb-test-grid">
+  <article class="pgb-test-card">
+    <span class="pgb-test-card__eyebrow">Stack</span>
+    <strong>PostgreSQL 18 + PgBouncer 1.26</strong>
+    <p>Three database pods and two Pooler pods per provider on a three-node Kubernetes cluster.</p>
+  </article>
+  <article class="pgb-test-card">
+    <span class="pgb-test-card__eyebrow">Resources</span>
+    <strong>1 CPU + 1 GiB per database pod</strong>
+    <p>A warm scale-20 pgbench dataset kept the database cost comparable across paths.</p>
+  </article>
+  <article class="pgb-test-card">
+    <span class="pgb-test-card__eyebrow">Clients</span>
+    <strong>20 and 100 clients</strong>
+    <p>Both persistent connections and clients reconnecting for every transaction.</p>
+  </article>
+  <article class="pgb-test-card">
+    <span class="pgb-test-card__eyebrow">Paths</span>
+    <strong>Direct, read-write, and read-only</strong>
+    <p>The same pgbench client exercised direct PostgreSQL and PgBouncer endpoints.</p>
+  </article>
+</div>
 
-- three PostgreSQL pods per provider;
-- two PgBouncer pods per provider;
-- 1 CPU and 1 GiB per database pod;
-- a scale-20 pgbench dataset;
-- repeated runs at 20 and 100 clients;
-- persistent clients and reconnect-per-transaction clients;
-- direct PostgreSQL, read-write PgBouncer, and read-only PgBouncer paths.
-
-The CloudNativePG provider was version 0.4.7 with PostgreSQL 18.7. The Percona
-PostgreSQL provider was 0.7.3 with PostgreSQL 18.7.1-2. The providers used the
-same workload and client, but they do not have identical PostgreSQL defaults or
-operator behavior. Treat the test as a comparison of the connection paths,
-not as a benchmark declaring one provider faster.
+CloudNativePG provider `0.4.7` used PostgreSQL `18.7`; Percona PostgreSQL
+provider `0.7.3` used `18.7.1-2`. These operators do not have identical
+defaults, so this is a comparison of connection paths, not a declaration that
+one provider is universally faster.
 
 ## Connection churn is where pooling shows up
 
@@ -78,29 +89,26 @@ and tail latency below:
 
 <div class="pgb-chart-tabs" data-pgb-chart>
   <div class="pgb-chart-tabs__nav" role="tablist" aria-label="Reconnect-heavy benchmark metric">
-    <button type="button" class="pgb-chart-tab is-active" role="tab" aria-selected="true" data-src="pgbouncer-connection-churn-tps.png">Throughput</button>
-    <button type="button" class="pgb-chart-tab" role="tab" aria-selected="false" data-src="pgbouncer-connection-churn-p95.png">p95 latency</button>
+    <button type="button" class="pgb-chart-tab is-active" role="tab" aria-selected="true" data-src="pgbouncer-connection-churn-tps.svg" data-alt="Bar chart comparing direct PostgreSQL, session pooling, and transaction pooling throughput for 100 reconnecting clients.">Throughput</button>
+    <button type="button" class="pgb-chart-tab" role="tab" aria-selected="false" data-src="pgbouncer-connection-churn-p95.svg" data-alt="Bar chart comparing direct PostgreSQL and PgBouncer p95 latency for 100 reconnecting clients.">p95 latency</button>
   </div>
-  <a class="pgb-chart-tabs__link" href="pgbouncer-connection-churn-tps.png">
-    <img class="pgb-chart-tabs__image" src="pgbouncer-connection-churn-tps.png" width="2400" height="1440" loading="lazy" alt="Bar chart comparing direct PostgreSQL, session pooling, and transaction pooling for 100 reconnecting clients.">
+  <a class="pgb-chart-tabs__link" href="pgbouncer-connection-churn-tps.svg">
+    <img class="pgb-chart-tabs__image" src="pgbouncer-connection-churn-tps.svg" width="1200" height="720" loading="lazy" alt="Bar chart comparing direct PostgreSQL, session pooling, and transaction pooling throughput for 100 reconnecting clients.">
   </a>
 </div>
 
-Within the CloudNativePG path:
+<div class="pgb-table-wrap" role="region" aria-label="Reconnect-heavy benchmark results" tabindex="0">
 
-| Path | Mean TPS | p95 latency |
-|---|---:|---:|
-| Direct PostgreSQL | 35.9 | 5.83 s |
-| PgBouncer session mode | 83.8 | — |
-| PgBouncer transaction mode | 95.3 | 1.96 s |
+| Provider | Path | Mean TPS | p95 latency |
+|---|---|---:|---:|
+| CloudNativePG | Direct PostgreSQL | 35.9 | 5.83 s |
+| CloudNativePG | PgBouncer session | 83.8 | — |
+| CloudNativePG | PgBouncer transaction | 95.3 | 1.96 s |
+| Percona | Direct PostgreSQL | 58.8 | 4.36 s |
+| Percona | PgBouncer session | 90.5 | — |
+| Percona | PgBouncer transaction | 89.6 | 1.89 s |
 
-Within the Percona path:
-
-| Path | Mean TPS | p95 latency |
-|---|---:|---:|
-| Direct PostgreSQL | 58.8 | 4.36 s |
-| PgBouncer session mode | 90.5 | — |
-| PgBouncer transaction mode | 89.6 | 1.89 s |
+</div>
 
 The gain is not evidence that PgBouncer accelerates SQL. It reduces the amount
 of PostgreSQL connection setup and teardown performed by the reconnect-heavy
@@ -109,7 +117,7 @@ spent waiting, authenticating, and getting a backend.
 
 With 20 persistent clients, the difference was much smaller:
 
-[![Mean throughput for 20 persistent clients through direct PostgreSQL, session pooling, and transaction pooling.](pgbouncer-persistent-clients-tps.png)](pgbouncer-persistent-clients-tps.png)
+[![Mean throughput for 20 persistent clients through direct PostgreSQL, session pooling, and transaction pooling.](pgbouncer-persistent-clients-tps.svg)](pgbouncer-persistent-clients-tps.svg)
 
 *Pooling still adds an extra hop. The gain only appears when it can reuse connection work that would otherwise be repeated.*
 
@@ -118,11 +126,15 @@ With 20 persistent clients, the difference was much smaller:
 `session` and `transaction` are not two performance levels. They make different
 promises to the client.
 
+<div class="pgb-table-wrap" role="region" aria-label="PgBouncer pool mode behavior" tabindex="0">
+
 | Mode | Server connection is returned | Session behavior |
 |---|---|---|
 | `session` | When the client disconnects | Temp tables, `SET`, session advisory locks, SQL-level `PREPARE`, and `LISTEN/NOTIFY` stay tied to that client |
 | `transaction` | When the transaction ends | State must be safe to reset or move to a different server connection |
 | `statement` | After each statement | Only suitable for clients that do not rely on multi-statement transaction or session state |
+
+</div>
 
 `statement` mode is a PgBouncer option, but a provider may not expose it as a
 first-class choice. CloudNativePG in OpenEverest offers `session` and
@@ -217,12 +229,16 @@ discover or configure it separately.
 
 On the CNPG RO Pooler, 100 read-only clients produced:
 
+<div class="pgb-table-wrap pgb-table-wrap--compact" role="region" aria-label="Read-only endpoint throughput" tabindex="0">
+
 | Endpoint | Mean queries/s |
 |---|---:|
 | RW Pooler to primary | 2,512.8 |
 | RO Pooler to replicas | 4,198.4 |
 
-[![Bar chart comparing CloudNativePG read throughput through the RW Pooler and RO Pooler.](pgbouncer-read-routing-tps.png)](pgbouncer-read-routing-tps.png)
+</div>
+
+[![Bar chart comparing CloudNativePG read throughput through the RW Pooler and RO Pooler.](pgbouncer-read-routing-tps.svg)](pgbouncer-read-routing-tps.svg)
 
 A write sent to the RO endpoint failed in PostgreSQL:
 
@@ -284,30 +300,38 @@ is a different event because existing backend work is terminated.
 
 ## Which mode should you use?
 
-Start with session mode unless you have a reason not to. It is the safer
-default for existing applications because it preserves the PostgreSQL session
-model.
+Start with session mode unless measurement and application behavior justify a
+change. It preserves the PostgreSQL session model and is the safer default for
+an existing application.
 
-Move to transaction mode when:
-
-- transactions are short;
-- the application is stateless between transactions;
-- connection count is the bottleneck;
-- you have tested the actual driver and ORM;
-- you can tolerate a queue during backend saturation.
-
-Stay with session mode when the application depends on:
-
-- temporary tables;
-- session-level `SET`;
-- `LISTEN`/`NOTIFY`;
-- SQL cursors held across commands;
-- session advisory locks;
-- SQL-level prepared statements;
-- transaction or connection state stored outside a single request.
-
-Statement mode is narrower still. It is not a performance switch to try at the
-same time as a production rollout.
+<div class="pgb-mode-grid">
+  <article class="pgb-mode-card pgb-mode-card--recommended">
+    <span class="pgb-mode-card__badge">Default</span>
+    <h3>Session mode</h3>
+    <p>Use it when compatibility matters more than squeezing the backend pool.</p>
+    <ul>
+      <li>Temporary tables or session-level <code>SET</code></li>
+      <li><code>LISTEN/NOTIFY</code>, cursors, or session advisory locks</li>
+      <li>SQL-level prepared statements or state across requests</li>
+    </ul>
+  </article>
+  <article class="pgb-mode-card">
+    <span class="pgb-mode-card__badge">Opt in</span>
+    <h3>Transaction mode</h3>
+    <p>Use it after testing the actual driver and ORM.</p>
+    <ul>
+      <li>Transactions are short and application state is stateless</li>
+      <li>Connection count is the measured bottleneck</li>
+      <li>A larger client queue is acceptable during backend saturation</li>
+    </ul>
+  </article>
+  <article class="pgb-mode-card">
+    <span class="pgb-mode-card__badge">Specialized</span>
+    <h3>Statement mode</h3>
+    <p>Use only for clients that do not rely on multi-statement transactions or session state.</p>
+    <p>It is not a performance switch to combine with an untested production rollout.</p>
+  </article>
+</div>
 
 ## What OpenEverest exposes
 
@@ -354,36 +378,51 @@ PgBouncer global parameter surface.
 
 ## Questions DBAs usually ask
 
-### Does PgBouncer do read/write splitting?
-
+<details class="pgb-faq">
+<summary>Does PgBouncer do read/write splitting?</summary>
+<div class="pgb-faq__answer">
 No. PgBouncer does not parse SQL to route reads to replicas. Use separate RW and
 RO endpoints, or a router designed for query routing.
+</div>
+</details>
 
-### Is transaction mode always faster?
-
+<details class="pgb-faq">
+<summary>Is transaction mode always faster?</summary>
+<div class="pgb-faq__answer">
 No. It can accept more client sessions on fewer PostgreSQL backends, but the
 database still executes every transaction. In this test, transaction mode did
 not materially improve reconnect throughput over session mode because the
 database CPU and the transaction itself were the limiting factors.
+</div>
+</details>
 
-### Can I send read-after-write traffic to a replica?
-
+<details class="pgb-faq">
+<summary>Can I send read-after-write traffic to a replica?</summary>
+<div class="pgb-faq__answer">
 Not without accepting or managing replica lag. Use the primary immediately
 after a write unless the application has a consistency policy.
+</div>
+</details>
 
-### Does PgBouncer make PostgreSQL failover transparent?
-
+<details class="pgb-faq">
+<summary>Does PgBouncer make PostgreSQL failover transparent?</summary>
+<div class="pgb-faq__answer">
 It keeps the client endpoint stable and reconnects server-side pool
 connections. An application transaction interrupted during failover still
 fails and must be retried safely.
+</div>
+</details>
 
-### Which OpenEverest provider should I use?
-
+<details class="pgb-faq">
+<summary>Which OpenEverest provider should I use?</summary>
+<div class="pgb-faq__answer">
 Choose based on the behavior you need. The CloudNativePG provider gives a
 first-class optional RO Pooler in OpenEverest connection details. The Percona
 provider exposes PgBouncer global configuration directly and the underlying
 operator provides a separate replica Service. Your application, monitoring,
 and operational requirements should make the choice.
+</div>
+</details>
 
 ## Method and downloadable data
 
@@ -411,6 +450,18 @@ fastest?” It is “Which connection and session behavior does this application
 need?” Once that is clear, the pool mode, queue limits, and read endpoint
 become concrete choices rather than defaults you hope are safe.
 
+<section class="pgb-cta" aria-labelledby="pgb-cta-title">
+  <div class="pgb-cta__copy">
+    <h3 id="pgb-cta-title">Try PgBouncer on OpenEverest</h3>
+    <p>Install OpenEverest, then choose the PostgreSQL provider whose pooling and routing controls fit your application.</p>
+  </div>
+  <div class="pgb-cta__actions">
+    <a class="pgb-cta__primary" href="https://openeverest.io/docs/next/quick-install/">Try OpenEverest</a>
+    <a href="https://github.com/openeverest/provider-cloudnative-pg">CloudNativePG provider</a>
+    <a href="https://github.com/openeverest/provider-percona-postgresql">Percona provider</a>
+  </div>
+</section>
+
 <style>
 .pgb-callout {
   margin: 1.5rem 0 2rem;
@@ -421,6 +472,70 @@ become concrete choices rather than defaults you hope are safe.
   background: #f7f9ff;
 }
 .pgb-callout p:last-child { margin-bottom: 0; }
+.pgb-test-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .9rem;
+  margin: 1.4rem 0 1.5rem;
+}
+.pgb-test-card {
+  padding: 1rem 1.05rem;
+  border: 1px solid #dce3ee;
+  border-radius: .8rem;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(22, 22, 65, .05);
+}
+.pgb-test-card__eyebrow {
+  display: block;
+  margin-bottom: .35rem;
+  color: #66758a;
+  font-size: .7rem;
+  font-weight: 750;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.pgb-test-card strong { color: #161641; }
+.pgb-test-card p { margin: .35rem 0 0; color: #526274; font-size: .92rem; }
+.pgb-table-wrap {
+  margin: 1.4rem 0 1.8rem;
+  overflow-x: auto;
+  border: 1px solid #dce3ee;
+  border-radius: .8rem;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(22, 22, 65, .05);
+}
+.pgb-table-wrap table {
+  width: 100%;
+  min-width: 620px;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: .92rem;
+}
+.pgb-table-wrap--compact table { min-width: 420px; }
+.pgb-table-wrap th,
+.pgb-table-wrap td {
+  padding: .8rem 1rem;
+  border: 0;
+  border-bottom: 1px solid #e5eaf1;
+  text-align: left;
+  vertical-align: top;
+}
+.pgb-table-wrap thead th {
+  background: #161641;
+  color: #fff;
+  font-size: .75rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.pgb-table-wrap tbody tr:nth-child(even) { background: #f8f9fc; }
+.pgb-table-wrap tbody tr:last-child td { border-bottom: 0; }
+.pgb-table-wrap tbody td:first-child { color: #161641; font-weight: 650; }
+.pgb-table-wrap th[align="right"],
+.pgb-table-wrap td[align="right"] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .pgb-chart-tabs {
   margin: 1.75rem 0;
 }
@@ -457,6 +572,100 @@ become concrete choices rather than defaults you hope are safe.
   border: 1px solid #e4e7ec;
   border-radius: .75rem;
 }
+.pgb-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 2rem;
+}
+.pgb-mode-card {
+  position: relative;
+  padding: 1.15rem;
+  border: 1px solid #dce3ee;
+  border-radius: .85rem;
+  background: #fff;
+}
+.pgb-mode-card--recommended { border-color: #0aa66e; box-shadow: inset 0 4px #0aa66e; }
+.pgb-mode-card__badge {
+  display: inline-block;
+  margin-bottom: .7rem;
+  padding: .2rem .5rem;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #294a9f;
+  font-size: .68rem;
+  font-weight: 750;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.pgb-mode-card--recommended .pgb-mode-card__badge { background: #e7f8f1; color: #067651; }
+.pgb-mode-card h3 { margin: 0 0 .45rem; color: #161641; font-size: 1.15rem; }
+.pgb-mode-card p { margin: .45rem 0; color: #526274; font-size: .92rem; }
+.pgb-mode-card ul { margin: .75rem 0 0; padding-left: 1.15rem; font-size: .88rem; }
+.pgb-mode-card li + li { margin-top: .35rem; }
+.pgb-faq {
+  margin: .75rem 0;
+  border: 1px solid #dce3ee;
+  border-radius: .75rem;
+  background: #fff;
+  overflow: hidden;
+}
+.pgb-faq summary {
+  position: relative;
+  padding: .9rem 3rem .9rem 1rem;
+  cursor: pointer;
+  color: #161641;
+  font-weight: 700;
+  list-style: none;
+}
+.pgb-faq summary::-webkit-details-marker { display: none; }
+.pgb-faq summary::after {
+  content: "+";
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  color: #7790de;
+  font-size: 1.25rem;
+  transform: translateY(-50%);
+}
+.pgb-faq[open] summary { background: #f7f9fc; }
+.pgb-faq[open] summary::after { content: "−"; }
+.pgb-faq__answer { padding: .25rem 1rem 1rem; color: #526274; }
+.pgb-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.4rem;
+  margin: 2rem 0;
+  padding: 1.35rem;
+  border: 1px solid #dce3ee;
+  border-left: 5px solid #0aa66e;
+  border-radius: .85rem;
+  background: #f8f9fc;
+}
+.pgb-cta__copy { flex: 1 1 300px; }
+.pgb-cta h3 { margin: 0 0 .35rem; color: #161641; }
+.pgb-cta p { margin: 0; color: #526274; }
+.pgb-cta__actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.pgb-cta__actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: .55rem .9rem;
+  border: 1px solid #bfc9d8;
+  border-radius: .5rem;
+  background: #fff;
+  color: #161641 !important;
+  font-size: .86rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.pgb-cta__actions .pgb-cta__primary {
+  border-color: #0aa66e;
+  background: #0aa66e;
+  color: #fff !important;
+}
 .pgb-data-details {
   margin: 1.5rem 0 2rem;
   padding: .8rem 1rem;
@@ -466,6 +675,22 @@ become concrete choices rather than defaults you hope are safe.
 .pgb-data-details summary {
   cursor: pointer;
   font-weight: 600;
+}
+@media(max-width:800px) {
+  .pgb-mode-grid { grid-template-columns: 1fr; }
+  .pgb-cta { align-items: flex-start; flex-direction: column; }
+}
+@media(max-width:640px) {
+  .pgb-test-grid { grid-template-columns: 1fr; }
+  .pgb-table-wrap {
+    margin-left: -1rem;
+    margin-right: -1rem;
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+  }
+  .pgb-cta__actions { width: 100%; }
+  .pgb-cta__actions a { flex: 1 1 160px; }
 }
 </style>
 
@@ -481,6 +706,7 @@ document.querySelectorAll("[data-pgb-chart]").forEach(function (chart) {
         tab.setAttribute("aria-selected", active ? "true" : "false");
       });
       image.src = button.dataset.src;
+      image.alt = button.dataset.alt;
       link.href = button.dataset.src;
     });
   });

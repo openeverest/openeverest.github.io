@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Read-only Pooler uses replica capacity</title>
+  <desc id="desc">With 100 indexed read-only clients, the CloudNativePG read-write Pooler on the primary reached 2,513 queries per second. The read-only Pooler across replicas reached 4,198. Whiskers show observed minimum and maximum values.</desc>
+  <rect width="1200" height="720" fill="#fff"/>
+  <g font-family="Inter,Arial,sans-serif">
+    <text x="66" y="52" fill="#161641" font-size="36" font-weight="800">Read-only Pooler uses replica capacity</text>
+    <text x="66" y="126" fill="#65758b" font-size="18">100 clients; indexed read-only workload on CloudNativePG</text>
+
+    <g fill="#65758b" font-size="14" text-anchor="end">
+      <text x="86" y="595">0</text><text x="86" y="495">1,200</text><text x="86" y="395">2,400</text>
+      <text x="86" y="295">3,600</text><text x="86" y="195">4,800</text>
+    </g>
+    <g stroke="#dfe5ed" stroke-width="1">
+      <path d="M104 590H1130"/><path d="M104 490H1130"/><path d="M104 390H1130"/>
+      <path d="M104 290H1130"/><path d="M104 190H1130"/>
+    </g>
+    <text x="24" y="390" fill="#65758b" font-size="15" text-anchor="middle" transform="rotate(-90 24 390)">Queries per second</text>
+
+    <rect x="260" y="381" width="150" height="209" rx="13" fill="#3157c8"/>
+    <rect x="790" y="240" width="150" height="350" rx="13" fill="#7253d6"/>
+
+    <g stroke="#9f244d" stroke-width="5" stroke-linecap="round">
+      <path d="M335 355V420M319 355H351M319 420H351"/>
+      <path d="M865 217V284M849 217H881M849 284H881"/>
+    </g>
+    <g text-anchor="middle" fill="#161641" font-size="21" font-weight="800">
+      <g><rect x="290" y="306" width="90" height="33" rx="8" fill="#fff" stroke="#dce3ee"/><text x="335" y="330">2,513</text></g>
+      <g><rect x="820" y="168" width="90" height="33" rx="8" fill="#fff" stroke="#dce3ee"/><text x="865" y="192">4,198</text></g>
+    </g>
+
+    <g fill="#46566b" font-size="17" text-anchor="middle">
+      <text x="335" y="630">CNPG primary</text><text x="335" y="655" fill="#161641" font-weight="700">RW Pooler</text>
+      <text x="865" y="630">CNPG replicas</text><text x="865" y="655" fill="#161641" font-weight="700">RO Pooler</text>
+    </g>
+    <text x="66" y="692" fill="#7c8999" font-size="14">Three repetitions; whiskers show observed minimum and maximum.</text>
+  </g>
+</svg>
