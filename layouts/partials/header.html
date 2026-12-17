@@ -239,11 +239,12 @@
 </header>
 
 <script>
-// Fetch GitHub repository stats
-fetch('https://api.github.com/repos/openeverest/openeverest')
+// Use the authenticated build-time stargazer snapshot instead of consuming
+// the unauthenticated GitHub API rate limit in every visitor's browser.
+fetch('/data/stargazers.json')
     .then(response => response.json())
     .then(data => {
-        const stars = data.stargazers_count || '-';
+        const stars = data.total || '-';
         document.getElementById('github-stars').textContent = stars;
         const mobileStars = document.getElementById('github-stars-mobile');
         if (mobileStars) {

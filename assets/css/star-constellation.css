@@ -1,0 +1,135 @@
+.star-constellation {
+  --star-bg: #0e1533;
+  --star-surface: rgba(255, 255, 255, 0.08);
+  --star-border: rgba(255, 255, 255, 0.14);
+  --star-copy: #dbe4ff;
+  color: #fff;
+  margin: 2rem 0 3rem;
+  overflow: hidden;
+  border: 1px solid rgba(119, 144, 222, 0.3);
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(92, 117, 201, 0.3), transparent 42%),
+    linear-gradient(145deg, var(--star-bg), #171044 72%, #20103d);
+  box-shadow: 0 24px 70px rgba(22, 22, 65, 0.2);
+}
+
+.star-constellation__header {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 1.5rem 1.5rem 0;
+}
+
+.star-constellation__title {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  line-height: 1.1;
+}
+
+.star-constellation__detail a:focus-visible {
+  outline: 3px solid #ffd76a;
+  outline-offset: 3px;
+}
+
+.star-constellation__stage {
+  position: relative;
+  min-height: 360px;
+}
+
+.star-constellation__canvas {
+  display: block;
+  width: 100%;
+  height: 440px;
+  touch-action: pan-y;
+}
+
+.star-constellation__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 1;
+  margin: 0;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(8, 13, 34, 0.74);
+  color: #c7d2f3;
+  font-size: 0.78rem;
+  text-align: center;
+  transform: translateX(-50%);
+  backdrop-filter: blur(8px);
+}
+
+.star-constellation__detail-wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 1.5rem 1.5rem;
+}
+
+.star-constellation__detail {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.9rem;
+  min-height: 126px;
+  padding: 1rem;
+  border: 1px solid var(--star-border);
+  border-radius: 0.9rem;
+  background: var(--star-surface);
+}
+
+.star-constellation__detail-avatar {
+  width: 58px;
+  height: 58px;
+  border: 2px solid rgba(255, 215, 106, 0.65);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.star-constellation__detail-copy {
+  min-width: 0;
+}
+
+.star-constellation__detail-label {
+  margin: 0 0 0.25rem;
+  color: #ffd76a;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.star-constellation__detail h3 {
+  margin: 0 0 0.4rem;
+  color: #fff;
+  font-size: 1.05rem;
+}
+
+.star-constellation__detail p {
+  margin: 0 0 0.6rem;
+  color: #cbd5f1;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.star-constellation__detail a {
+  color: #b9c8ff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .star-constellation__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .star-constellation__canvas {
+    height: 360px;
+  }
+}
+
