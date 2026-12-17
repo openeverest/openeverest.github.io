@@ -7,6 +7,38 @@ layout: resources
 
 # Events - will be automatically sorted into upcoming/past based on date
 events:
+  - title: "There Is No I in OpenEverest"
+    url: "/events/kubecon-europe-2027/"
+    event_name: "KubeCon + CloudNativeCon Europe 2027"
+    location: "Barcelona, Spain — Level 0, Hall 8.0, F3"
+    date: 2027-03-15
+    speaker: "Sergey Pronin"
+    speaker_slug: "spron-in"
+    type: "conference"
+    image: "/images/resources/kubecon-eu-2027-cover.jpg"
+    description: "Monday, March 15 at 10:31. A talk about collaboration, shared ownership, and building OpenEverest as a community effort."
+
+  - title: "Meet OpenEverest at KubeCon + CloudNativeCon Europe 2027"
+    url: "/events/kubecon-europe-2027/"
+    event_name: "KubeCon + CloudNativeCon Europe 2027"
+    location: "Barcelona, Spain — Project Pavilion"
+    date: 2027-03-16
+    speaker: "Sergey Pronin & Diogo Recharte"
+    speaker_slug: "spron-in"
+    type: "conference"
+    image: "/images/resources/kubecon-eu-2027-cover.jpg"
+    description: "Meet OpenEverest maintainers at the Project Pavilion. Exact table and staffing shift are still to be announced."
+
+  - title: "Data on Kubernetes Day Returns at KubeCon Europe 2027"
+    url: "https://dok.community/blog/data-on-kubernetes-day-at-kubecon-europe-2027/"
+    event_name: "Data on Kubernetes Day"
+    location: "Barcelona, Spain — Cloud Native Theater"
+    date: 2027-03-16
+    speaker: "DoK Community"
+    type: "conference"
+    image: "/images/resources/dok-day-europe-2027.png"
+    description: "Tuesday, March 16 · 4:00–6:00 PM. Practical, candid talks from people building and operating data workloads on Kubernetes."
+
   - title: "The Death of the DBA “Third Pedal”: Automating Databases on Kubernetes"
     url: "/events/xops-dubai-2026/"
     event_name: "X-Ops Dubai 2026"
