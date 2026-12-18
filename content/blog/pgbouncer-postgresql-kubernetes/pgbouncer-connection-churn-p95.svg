@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Reconnect-heavy workload p95 latency</title>
+  <desc id="desc">For 100 clients reconnecting per transaction, direct PostgreSQL p95 latency was 5,833 milliseconds for CloudNativePG and 4,364 for Percona. PgBouncer transaction mode reduced it to 1,963 and 1,889 milliseconds.</desc>
+  <rect width="1200" height="720" fill="#fff"/>
+  <g font-family="Inter,Arial,sans-serif">
+    <text x="66" y="52" fill="#161641" font-size="34" font-weight="800">Connection churn changes p95 latency as much as throughput</text>
+    <text x="66" y="126" fill="#65758b" font-size="18">100 clients reconnecting per transaction; p95 from raw 60-second pgbench logs</text>
+
+    <g fill="#65758b" font-size="14" text-anchor="end">
+      <text x="86" y="595">0</text><text x="86" y="495">1,600</text><text x="86" y="395">3,200</text>
+      <text x="86" y="295">4,800</text><text x="86" y="195">6,400</text>
+    </g>
+    <g stroke="#dfe5ed" stroke-width="1">
+      <path d="M104 590H1130"/><path d="M104 490H1130"/><path d="M104 390H1130"/>
+      <path d="M104 290H1130"/><path d="M104 190H1130"/>
+    </g>
+    <text x="24" y="390" fill="#65758b" font-size="15" text-anchor="middle" transform="rotate(-90 24 390)">Milliseconds</text>
+
+    <rect x="185" y="225" width="145" height="365" rx="12" fill="#3157c8"/>
+    <rect x="425" y="467" width="145" height="123" rx="12" fill="#7253d6"/>
+    <rect x="675" y="317" width="145" height="273" rx="12" fill="#079b8c"/>
+    <rect x="915" y="472" width="145" height="118" rx="12" fill="#e98c00"/>
+
+    <g text-anchor="middle">
+      <g><rect x="210" y="180" width="95" height="32" rx="8" fill="#fff" stroke="#dce3ee"/><text x="257" y="203" fill="#161641" font-size="20" font-weight="800">5,833</text></g>
+      <g><rect x="450" y="422" width="95" height="32" rx="8" fill="#fff" stroke="#dce3ee"/><text x="497" y="445" fill="#161641" font-size="20" font-weight="800">1,963</text></g>
+      <g><rect x="700" y="272" width="95" height="32" rx="8" fill="#fff" stroke="#dce3ee"/><text x="747" y="295" fill="#161641" font-size="20" font-weight="800">4,364</text></g>
+      <g><rect x="940" y="427" width="95" height="32" rx="8" fill="#fff" stroke="#dce3ee"/><text x="987" y="450" fill="#161641" font-size="20" font-weight="800">1,889</text></g>
+    </g>
+
+    <g fill="#46566b" font-size="16" text-anchor="middle">
+      <text x="257" y="626">CNPG direct</text><text x="257" y="649" fill="#161641" font-weight="700">PostgreSQL</text>
+      <text x="497" y="626">CNPG transaction</text><text x="497" y="649" fill="#161641" font-weight="700">PgBouncer</text>
+      <text x="747" y="626">Percona direct</text><text x="747" y="649" fill="#161641" font-weight="700">PostgreSQL</text>
+      <text x="987" y="626">Percona transaction</text><text x="987" y="649" fill="#161641" font-weight="700">PgBouncer</text>
+    </g>
+    <text x="66" y="692" fill="#7c8999" font-size="14">One 60-second raw pgbench log per path; lower is better.</text>
+  </g>
+</svg>

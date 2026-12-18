@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Throughput with persistent clients</title>
+  <desc id="desc">With 20 persistent clients, direct PostgreSQL reached 327 transactions per second for CloudNativePG and 386 for Percona. PgBouncer session mode reached 238 and 417, while transaction mode reached 282 and 411. Whiskers show observed minimum and maximum values.</desc>
+  <rect width="1200" height="720" fill="#fff"/>
+  <g font-family="Inter,Arial,sans-serif">
+    <text x="66" y="50" fill="#161641" font-size="34" font-weight="800">With persistent clients, pooling changes connection</text>
+    <text x="66" y="91" fill="#161641" font-size="34" font-weight="800">economics more than throughput</text>
+    <text x="66" y="126" fill="#65758b" font-size="18">20 clients; OLTP read/write workload with persistent connections</text>
+
+    <g fill="#65758b" font-size="14" text-anchor="end">
+      <text x="84" y="595">0</text><text x="84" y="515">100</text><text x="84" y="435">200</text>
+      <text x="84" y="355">300</text><text x="84" y="275">400</text><text x="84" y="195">500</text>
+    </g>
+    <g stroke="#dfe5ed" stroke-width="1">
+      <path d="M100 590H1135"/><path d="M100 510H1135"/><path d="M100 430H1135"/>
+      <path d="M100 350H1135"/><path d="M100 270H1135"/><path d="M100 190H1135"/>
+    </g>
+    <text x="24" y="390" fill="#65758b" font-size="15" text-anchor="middle" transform="rotate(-90 24 390)">Transactions per second</text>
+
+    <g>
+      <rect x="145" y="328" width="92" height="262" rx="12" fill="#3157c8"/>
+      <rect x="285" y="400" width="92" height="190" rx="12" fill="#7253d6"/>
+      <rect x="425" y="364" width="92" height="226" rx="12" fill="#079b8c"/>
+      <rect x="715" y="281" width="92" height="309" rx="12" fill="#e98c00"/>
+      <rect x="855" y="256" width="92" height="334" rx="12" fill="#d94176"/>
+      <rect x="995" y="261" width="92" height="329" rx="12" fill="#17818d"/>
+    </g>
+    <g stroke="#9f244d" stroke-width="5" stroke-linecap="round">
+      <path d="M191 302V356M177 302H205M177 356H205"/>
+      <path d="M331 376V437M317 376H345M317 437H345"/>
+      <path d="M471 347V397M457 347H485M457 397H485"/>
+      <path d="M761 262V302M747 262H775M747 302H775"/>
+      <path d="M901 228V277M887 228H915M887 277H915"/>
+      <path d="M1041 227V297M1027 227H1055M1027 297H1055"/>
+    </g>
+    <g font-size="19" font-weight="800" text-anchor="middle" fill="#161641">
+      <g><rect x="161" y="252" width="60" height="29" rx="7" fill="#fff" stroke="#dce3ee"/><text x="191" y="274">327</text></g>
+      <g><rect x="301" y="330" width="60" height="29" rx="7" fill="#fff" stroke="#dce3ee"/><text x="331" y="352">238</text></g>
+      <g><rect x="441" y="301" width="60" height="29" rx="7" fill="#fff" stroke="#dce3ee"/><text x="471" y="323">282</text></g>
+      <g><rect x="731" y="216" width="60" height="29" rx="7" fill="#fff" stroke="#dce3ee"/><text x="761" y="238">386</text></g>
+      <g><rect x="871" y="183" width="60" height="29" rx="7" fill="#fff" stroke="#dce3ee"/><text x="901" y="205">417</text></g>
+      <g><rect x="1011" y="182" width="60" height="29" rx="7" fill="#fff" stroke="#dce3ee"/><text x="1041" y="204">411</text></g>
+    </g>
+    <g fill="#46566b" font-size="15" text-anchor="middle">
+      <text x="191" y="626">CNPG</text><text x="191" y="649" fill="#161641" font-weight="700">direct</text>
+      <text x="331" y="626">CNPG</text><text x="331" y="649" fill="#161641" font-weight="700">session</text>
+      <text x="471" y="626">CNPG</text><text x="471" y="649" fill="#161641" font-weight="700">transaction</text>
+      <text x="761" y="626">Percona</text><text x="761" y="649" fill="#161641" font-weight="700">direct</text>
+      <text x="901" y="626">Percona</text><text x="901" y="649" fill="#161641" font-weight="700">session</text>
+      <text x="1041" y="626">Percona</text><text x="1041" y="649" fill="#161641" font-weight="700">transaction</text>
+    </g>
+    <text x="66" y="692" fill="#7c8999" font-size="14">Three repetitions; whiskers show observed minimum and maximum.</text>
+  </g>
+</svg>
