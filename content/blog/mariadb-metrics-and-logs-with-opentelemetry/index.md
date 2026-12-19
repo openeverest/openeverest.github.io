@@ -39,8 +39,9 @@ flowchart LR
     I -->|OpenMetrics endpoint| C["Destination collector"]
     I -->|container stream| A["Node log agents"]
     A -->|internal OTLP| C
-    C -->|OTLP/HTTP metrics| M["VictoriaMetrics"]
-    C -->|OTLP/HTTP logs| L["VictoriaLogs"]
+    C -->|Basic Auth + OTLP/HTTP| V["vmauth"]
+    V -->|metrics route| M["VictoriaMetrics"]
+    V -->|logs route| L["VictoriaLogs"]
 ```
 
 For metrics, the extension creates one `PodMonitor` per provider component. Its
@@ -137,15 +138,16 @@ helm upgrade --install otel-operator \
   --create-namespace
 ```
 
-Install VictoriaMetrics and VictoriaLogs. Disable the VMAgent if you want
-metrics to reach VictoriaMetrics only through OpenTelemetry rather than also
-through native VictoriaMetrics scraping:
+Install VictoriaMetrics, `vmauth`, and VictoriaLogs. Disable the VMAgent in
+this example so metrics reach VictoriaMetrics only through OpenTelemetry rather
+than also through native VictoriaMetrics scraping:
 
 ```bash
 helm upgrade --install victoria vm/victoria-metrics-k8s-stack \
   --namespace victoria \
   --create-namespace \
   --set vmagent.enabled=false \
+  --set vmauth.enabled=true \
   --set grafana.enabled=false \
   --set alertmanager.enabled=false \
   --set vmalert.enabled=false
@@ -192,13 +194,70 @@ kubectl get providers mariadb
 kubectl get monitoringclasses opentelemetry
 ```
 
-## Connect OpenTelemetry to VictoriaMetrics
+## Put vmauth in front of VictoriaStack
 
-Create a destination in the same namespace as the database. VictoriaMetrics
-accepts OTLP metrics under `/opentelemetry`; VictoriaLogs accepts OTLP logs
-under `/insert/opentelemetry`.
+Production traffic should cross one authenticated, routable VictoriaStack
+endpoint instead of reaching each storage backend directly. Create an
+OTel-specific `VMUser` with only ingestion routes:
 
 ```yaml
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMUser
+metadata:
+  name: opentelemetry
+  namespace: victoria
+spec:
+  username: opentelemetry
+  passwordRef:
+    name: opentelemetry-vmauth
+    key: password
+  targetRefs:
+    - paths:
+        - /metrics/opentelemetry/.*
+      drop_src_path_prefix_parts: 1
+      static:
+        url: http://vmsingle-victoria-victoria-metrics-k8s-stack.victoria.svc:8428
+    - paths:
+        - /logs/insert/opentelemetry/.*
+      drop_src_path_prefix_parts: 1
+      static:
+        url: http://victoria-logs-victoria-logs-single-server.victoria.svc:9428
+```
+
+Create the `opentelemetry-vmauth` Secret with a password. Configure the
+`VMAuth` to select the `VMUser` resources. In this example, `selectAllByDefault:
+true` selects all VMUsers in the operator's scope, and no unauthorized user
+routes are configured:
+
+```yaml
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMAuth
+metadata:
+  name: victoria-victoria-metrics-k8s-stack
+  namespace: victoria
+spec:
+  selectAllByDefault: true
+```
+
+For a real installation, use a `userSelector` and `userNamespaceSelector` to
+bound which VMUsers are admitted instead of relying on `selectAllByDefault`.
+Terminate TLS at `vmauth` or at the ingress in front of it, and reference the CA
+from the OpenEverest destination's `spec.tls.ca.secretKeyRef`.
+
+## Connect OpenTelemetry to vmauth
+
+Create a destination in the same namespace as the database:
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: victoria-writer
+  namespace: databases
+stringData:
+  username: opentelemetry
+  password: replace-me
+---
 apiVersion: monitoring.openeverest.io/v1alpha1
 kind: MonitoringDestination
 metadata:
@@ -208,12 +267,20 @@ spec:
   classRef:
     name: opentelemetry
   authentication:
-    mode: Anonymous
+    mode: BasicAuth
+    credentialsSecretRef:
+      name: victoria-writer
   parameters:
-    endpoint: http://vmsingle-victoria-victoria-metrics-k8s-stack.victoria.svc:8428/opentelemetry
+    endpoint: http://vmauth-victoria-victoria-metrics-k8s-stack.victoria.svc:8427/metrics/opentelemetry
     protocol: http/protobuf
-    logsEndpoint: http://victoria-logs-victoria-logs-single-server.victoria.svc:9428/insert/opentelemetry
+    headers:
+      AccountID: "0"
+      ProjectID: "0"
+    logsEndpoint: http://vmauth-victoria-victoria-metrics-k8s-stack.victoria.svc:8427/logs/insert/opentelemetry
     logsProtocol: http/protobuf
+    logsHeaders:
+      AccountID: "0"
+      ProjectID: "0"
     interval: 30s
 ```
 
@@ -222,9 +289,15 @@ control logs. If the logs values are omitted, the extension uses the metrics
 endpoint for both signals. The separate fields let one destination point to
 different services or use a different transport for each signal.
 
-For an authenticated backend, add the destination's authentication mode and a
-credentials Secret. The credentials are injected by `secretKeyRef` into the
-destination collector; the node log agents never see them.
+The OTLP/HTTP exporter appends `/v1/metrics` and `/v1/logs`. `vmauth` removes
+only the first `/metrics` or `/logs` route segment, leaving the native
+VictoriaMetrics and VictoriaLogs ingestion paths.
+
+The write credentials are injected by `secretKeyRef` into the destination
+collector; the node log agents never see them. Create a separate read-only
+`VMUser` for dashboards and operators. It can route `/metrics/api/.*` to
+VictoriaMetrics and `/logs/select/.*` to VictoriaLogs without sharing the
+ingestion credentials.
 
 ## Send a MariaDB Instance to the destination
 
@@ -291,17 +364,18 @@ kubectl -n databases get daemonsets,deployments,statefulsets
 `oe-victoria-otel-logs` collector runs as a DaemonSet and reads only the
 published container streams in the `databases` namespace.
 
-## Verify metrics
+## Verify metrics through vmauth
 
-Port-forward the VictoriaMetrics service and query an exporter metric:
+Port-forward `vmauth` and query an exporter metric with the read-only user:
 
 ```bash
 kubectl -n victoria port-forward \
-  svc/vmsingle-victoria-victoria-metrics-k8s-stack 8428:8428
+  svc/vmauth-victoria-victoria-metrics-k8s-stack 8427:8427
 
 curl -G \
+  -u observer:replace-me \
   --data-urlencode 'query=mysql_up{openeverest_instance="orders"}' \
-  http://127.0.0.1:8428/api/v1/query
+  http://127.0.0.1:8427/metrics/api/v1/query
 ```
 
 The result should include `openeverest_instance="orders"`,
@@ -318,18 +392,16 @@ curl -s http://127.0.0.1:8888/metrics |
   grep otelcol_exporter_sent_metric_points
 ```
 
-## Verify logs
+## Verify logs through vmauth
 
-Port-forward VictoriaLogs and query by the OpenEverest identity:
+Query VictoriaLogs through the same `vmauth` service and the read-only user:
 
 ```bash
-kubectl -n victoria port-forward \
-  svc/victoria-logs-victoria-logs-single-server 9428:9428
-
 curl -G \
+  -u observer:replace-me \
   --data-urlencode 'query=openeverest_instance:="orders"' \
   --data-urlencode 'limit=20' \
-  http://127.0.0.1:9428/select/logsql/query
+  http://127.0.0.1:8427/logs/select/logsql/query
 ```
 
 Each result contains the original MariaDB log body plus these fields:
