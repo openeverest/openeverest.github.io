@@ -2,6 +2,9 @@
 title: "See What OpenEverest Is Asking from Your Kubernetes Cluster"
 date: 2026-12-19T12:00:00Z
 draft: true
+image:
+  url: oe-metrics.jpg
+  attribution:
 authors:
   - spron-in
 tags:
@@ -162,6 +165,11 @@ The dashboard gives you:
 - requested vCPU and storage by Instance;
 - active Instance health conditions;
 - backup age.
+
+![OpenEverest resource inventory dashboard in Grafana, showing cluster counts, requested vCPU and memory, and requested resources by instance.](openeverest-grafana-dashboard.png)
+
+*The imported dashboard turns OpenEverest inventory into an operational view
+of requested capacity.*
 
 It supports a single cluster with no `cluster` label and multiple clusters when
 Prometheus adds that label.
