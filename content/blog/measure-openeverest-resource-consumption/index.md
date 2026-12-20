@@ -87,16 +87,20 @@ token. The
 [resource-consumption how-to](https://openeverest.io/docs/next/how-tos/general/measure-resource-consumption/)
 contains both configurations and the access check.
 
-For multiple clusters, add a stable `cluster` external label to Prometheus:
+For multiple clusters, add a stable `cluster` label while Prometheus scrapes
+the OpenEverest endpoint:
 
 ```yaml
-external_labels:
-  cluster: production-eu
+metric_relabel_configs:
+  - action: replace
+    target_label: cluster
+    replacement: production-eu
 ```
 
 Use an installation identity, region and environment name, or another label
 that survives Prometheus and controller restarts. Do not use a Pod or node
-name.
+name. Prometheus `external_labels` help with federation and remote write, but
+they do not appear in that Prometheus server's local query results.
 
 ## Ask useful questions with PromQL
 
