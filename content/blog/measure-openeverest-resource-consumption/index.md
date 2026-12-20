@@ -1,7 +1,7 @@
 ---
 title: "See What OpenEverest Is Asking from Your Kubernetes Cluster"
 date: 2026-12-19T12:00:00Z
-draft: true
+draft: false
 image:
   url: oe-metrics.jpg
   attribution:
