@@ -146,7 +146,7 @@ The OpenEverest resource-inventory dashboard uses the metrics described above.
 It does not require a Grafana plugin, a database monitoring extension or a
 different Prometheus distribution.
 
-[Download the dashboard](https://raw.githubusercontent.com/openeverest/openeverest/main/dashboards/grafana/openeverest-resource-inventory.json),
+[Download the dashboard](https://raw.githubusercontent.com/openeverest/openeverest/main/docs/grafana/openeverest-resource-inventory.json),
 open **Dashboards > New > Import** in Grafana, upload the JSON, and select the
 Prometheus data source.
 
