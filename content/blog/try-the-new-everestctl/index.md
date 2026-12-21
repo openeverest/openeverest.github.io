@@ -400,6 +400,10 @@ And so does the UI. Open [http://localhost:8080](http://localhost:8080) while th
 
 ![ui_instance.png](images/ui_instance.png)
 
+Click the instance to see its details, including its connection details, resources and backups:
+
+![ui_instance_detail.png](images/ui_instance_detail.png)
+
 #### Connect to it
 
 OpenEverest keeps the connection details in a Secret named `<instance>-conn`. To print the connection URI:

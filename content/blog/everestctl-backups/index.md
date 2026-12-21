@@ -272,6 +272,10 @@ NAME            NAMESPACE    INSTANCE  STORAGE  STATE      SIZE  AGE
 my-mongo-sgf2p  backup-demo  my-mongo  my-s3    Succeeded  -     1m   
 ```
 
+The backup also shows up in the UI, on the instance's **Backups** tab. This screenshot is from another run, so the backup's name is different:
+
+![ui_backups.png](images/ui_backups.png)
+
 ## 6. Restore it
 
 Add a second document after the backup:
