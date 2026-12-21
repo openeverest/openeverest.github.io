@@ -23,6 +23,32 @@ This post shows how to handle backups from your terminal with the new `everestct
 
 It picks up where [Try the new everestctl](https://openeverest.io/blog/try-the-new-everestctl/) left off. You have OpenEverest v2 and the MongoDB provider on a local cluster, and an `everestctl` you built from source. You'll give the database somewhere to keep its backups, take a backup, change the data, and restore it.
 
+Here's how the pieces fit together, and which step sets up each one:
+
+<div class="ectl-flow" role="img" aria-label="The my-mongo instance has three members, each with a backup agent. The agents copy backups to the S3 bucket named backups and read them back for a restore. The backup storage my-s3 tells OpenEverest where the bucket is.">
+  <div class="ectl-flow__box">
+    <div class="ectl-flow__title">Instance <code>my-mongo</code></div>
+    <div class="ectl-flow__members">
+      <span>member<em>+ backup agent</em></span>
+      <span>member<em>+ backup agent</em></span>
+      <span>member<em>+ backup agent</em></span>
+    </div>
+    <a class="ectl-flow__step" href="#2-create-a-mongodb-instance-with-some-data">Step 2</a> <a class="ectl-flow__step" href="#4-turn-on-backups-for-the-instance">Step 4 adds the agents</a>
+  </div>
+  <div class="ectl-flow__lanes">
+    <div class="ectl-flow__lane ectl-flow__lane--out"><span class="ectl-flow__packet"></span></div>
+    <a class="ectl-flow__label" href="#5-take-a-backup">backup →</a>
+    <div class="ectl-flow__via">via backup storage <code>my-s3</code><br><a class="ectl-flow__step" href="#3-tell-openeverest-where-backups-go">Step 3</a></div>
+    <a class="ectl-flow__label" href="#6-restore-it">← restore</a>
+    <div class="ectl-flow__lane ectl-flow__lane--back"><span class="ectl-flow__packet"></span></div>
+  </div>
+  <div class="ectl-flow__box">
+    <div class="ectl-flow__title">S3 bucket <code>backups</code></div>
+    <div class="ectl-flow__bucket">SeaweedFS, in namespace <code>s3</code></div>
+    <a class="ectl-flow__step" href="#1-run-an-s3-bucket-in-the-cluster">Step 1</a>
+  </div>
+</div>
+
 Everything here was run on OpenEverest `2.0.0-alpha.2`, MongoDB provider `0.7.0` and `everestctl` built from `main` at `6955bb3e`. The v2 CLI isn't released yet, so commands can still change.
 
 **In this guide:**
@@ -213,7 +239,13 @@ backup:
         name: my-s3
 ```
 
-> ***Known issue:*** With MongoDB provider `0.7.0`, turning on backups makes each MongoDB member wait for a certificate Secret, `<instance>-pbm`, that nothing creates, so the first member to restart never comes back ([provider-percona-server-mongodb#204](https://github.com/openeverest/provider-percona-server-mongodb/issues/204)). Until it's fixed, create the Secret first, as a copy of the instance's internal certificate:
+> ***Known issue:*** With MongoDB provider `0.7.0`, turning on backups makes each MongoDB member wait for a certificate Secret, `<instance>-pbm`, that nothing creates, so the first member to restart never comes back ([provider-percona-server-mongodb#204](https://github.com/openeverest/provider-percona-server-mongodb/issues/204)). Until it's fixed, create the Secret first, as a copy of the instance's internal certificate. Pick the tab for the tools you have:
+>
+> <div class="ectl-tabs">
+> <input type="radio" name="ectl-pbm" id="ectl-pbm-jq" checked>
+> <input type="radio" name="ectl-pbm" id="ectl-pbm-kubectl">
+> <div class="ectl-tabs__nav"><label for="ectl-pbm-jq">With jq</label><label for="ectl-pbm-kubectl">kubectl only</label></div>
+> <div class="ectl-tabs__panel ectl-tabs__panel--jq">
 >
 > ```bash
 > kubectl get secret my-mongo-ssl-internal --namespace backup-demo -o json \
@@ -222,7 +254,10 @@ backup:
 > secret/my-mongo-pbm created
 > ```
 >
-> Without `jq`, copy each of the three files with `kubectl` alone. The `<(...)` keeps each file exactly as it is: with `$(...)` instead, the shell drops each file's last line break, and the backup agent then fails with `failed to find CERTIFICATE`.
+> </div>
+> <div class="ectl-tabs__panel ectl-tabs__panel--kubectl">
+>
+> Copy each of the three files with `kubectl` alone. The `<(...)` keeps each file exactly as it is: with `$(...)` instead, the shell drops each file's last line break, and the backup agent then fails with `failed to find CERTIFICATE`.
 >
 > ```bash
 > S="kubectl get secret my-mongo-ssl-internal --namespace backup-demo -o jsonpath"
@@ -233,6 +268,9 @@ backup:
 >   --from-file=tls.key=<($S='{.data.tls\.key}' | base64 --decode)
 > secret/my-mongo-pbm created
 > ```
+>
+> </div>
+> </div>
 
 Preview the change, then apply it. `update` sends only these fields and keeps the rest of the instance as it is:
 
@@ -358,3 +396,82 @@ Backups in the v2 CLI are new, so reports help: open a [bug report](https://gith
 * **Contribute:** If you want to dive in, check out our [Good First Issues](https://github.com/orgs/openeverest/projects/2) and [repositories](https://github.com/openeverest).
 * **Chat:** Join the conversation in the CNCF Slack (channel: [#openeverest-users](https://cloud-native.slack.com/archives/C09RRGZL2UX)).
 * **Explore:** See how we're simplifying databases at [openeverest.io/#community](https://openeverest.io/#community).
+
+<style>
+.ectl-flow {
+  display: grid;
+  grid-template-columns: 1fr minmax(150px, .8fr) 1fr;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.4rem 0 1.8rem;
+}
+.ectl-flow__box {
+  padding: 1rem;
+  border: 1px solid #dce3ee;
+  border-radius: .8rem;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(22, 22, 65, .05);
+  text-align: center;
+}
+.ectl-flow__title { font-weight: 700; color: #161641; margin-bottom: .6rem; }
+.ectl-flow__members { display: flex; gap: .4rem; justify-content: center; margin-bottom: .6rem; }
+.ectl-flow__members span {
+  display: flex;
+  flex-direction: column;
+  padding: .4rem .5rem;
+  border-radius: .5rem;
+  background: #eef1f6;
+  font-size: .8rem;
+}
+.ectl-flow__members em { font-style: normal; font-size: .7rem; color: #0a7d55; }
+.ectl-flow__bucket { padding: .9rem .5rem; margin-bottom: .6rem; border-radius: .5rem; background: #eef1f6; font-size: .85rem; }
+.ectl-flow__step {
+  display: inline-block;
+  margin: .15rem;
+  padding: .1rem .5rem;
+  border-radius: 1rem;
+  background: #161641;
+  color: #fff !important;
+  font-size: .72rem;
+  text-decoration: none !important;
+}
+.ectl-flow__lanes { display: flex; flex-direction: column; align-items: center; gap: .3rem; text-align: center; font-size: .8rem; }
+.ectl-flow__label { font-weight: 700; color: #161641 !important; text-decoration: none !important; }
+.ectl-flow__via { color: #555; margin: .3rem 0; }
+.ectl-flow__lane { position: relative; width: 100%; height: 4px; border-radius: 2px; background: #dce3ee; overflow: hidden; }
+.ectl-flow__packet {
+  position: absolute;
+  top: 0;
+  width: 30%;
+  height: 100%;
+  border-radius: 2px;
+  background: #0aa66e;
+}
+.ectl-flow__lane--out .ectl-flow__packet { animation: ectl-out 2.4s linear infinite; }
+.ectl-flow__lane--back .ectl-flow__packet { background: #3b82f6; animation: ectl-back 2.4s linear infinite; }
+@keyframes ectl-out { from { left: -30%; } to { left: 100%; } }
+@keyframes ectl-back { from { left: 100%; } to { left: -30%; } }
+@media (max-width: 640px) {
+  .ectl-flow { grid-template-columns: 1fr; }
+  .ectl-flow__lane { width: 60%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ectl-flow__packet { animation: none; left: 35%; }
+}
+.ectl-tabs > input { position: absolute; opacity: 0; pointer-events: none; }
+.ectl-tabs__nav { display: flex; gap: .3rem; margin: .6rem 0; }
+.ectl-tabs__nav label {
+  padding: .3rem .8rem;
+  border: 1px solid #dce3ee;
+  border-radius: .5rem;
+  background: #fff;
+  cursor: pointer;
+  font-size: .85rem;
+}
+.ectl-tabs__panel { display: none; }
+#ectl-pbm-jq:checked ~ .ectl-tabs__panel--jq,
+#ectl-pbm-kubectl:checked ~ .ectl-tabs__panel--kubectl { display: block; }
+#ectl-pbm-jq:checked ~ .ectl-tabs__nav label[for="ectl-pbm-jq"],
+#ectl-pbm-kubectl:checked ~ .ectl-tabs__nav label[for="ectl-pbm-kubectl"] { background: #161641; border-color: #161641; color: #fff; }
+.ectl-tabs > input:focus-visible ~ .ectl-tabs__nav label { outline: 2px solid #3b82f6; outline-offset: 2px; }
+</style>

@@ -349,6 +349,24 @@ everestctl instance create \
 
 ![instance_create.png](images/instance_create.png)
 
+Here's what `--wait` is waiting for. The status goes through these steps, as in the output above:
+
+<div class="ectl-wait" role="img" aria-label="The status goes from Creating, to engine 0, 1 and 2 of 3 ready, to Up and Applying changes with 3 of 3 ready, and finally to Up and Ready.">
+  <div class="ectl-wait__members">
+    <span class="ectl-wait__dot ectl-wait__dot--1"></span>
+    <span class="ectl-wait__dot ectl-wait__dot--2"></span>
+    <span class="ectl-wait__dot ectl-wait__dot--3"></span>
+  </div>
+  <div class="ectl-wait__status">
+    <span>Creating</span>
+    <span>Creating (engine 0/3 ready)</span>
+    <span>Creating (engine 1/3 ready)</span>
+    <span>Creating (engine 2/3 ready)</span>
+    <span>Up · Applying changes (engine 3/3 ready)</span>
+    <span class="ectl-wait__done">✅ Up · Ready</span>
+  </div>
+</div>
+
 The preset makes a replica set with three members, each with 1 CPU, 4 GiB of memory and 25 GiB of storage. The first time takes a few minutes while each node downloads the images. After that, it took about a minute.
 
 Why the `--set`? The preset is sized for a real server. Kubernetes reserves each member's full 4 GiB on a node, so three members need 12 GiB, more than the 8 GB this guide asks you to give Docker. The members that don't fit stay `Pending`. `--set` overrides that one value and keeps the rest of the preset, so each member gets 1 GiB and all three fit.
@@ -584,5 +602,50 @@ If you used kind, run `kind delete cluster --name openeverest` instead. On any o
 .ectl-table-wrap tbody td:first-child { color: #161641; font-weight: 650; }
 @media (max-width: 640px) {
   .ectl-table-wrap { margin-left: -1rem; margin-right: -1rem; border-left: 0; border-right: 0; border-radius: 0; }
+}
+.ectl-wait {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  margin: 1.4rem 0 1.8rem;
+  padding: 1rem 1.2rem;
+  border-radius: .8rem;
+  background: #161641;
+  color: #fff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .95rem;
+}
+.ectl-wait__members { display: flex; gap: .4rem; }
+.ectl-wait__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #8b8fb8;
+  animation: 12s infinite;
+}
+.ectl-wait__dot--1 { animation-name: ectl-dot1; }
+.ectl-wait__dot--2 { animation-name: ectl-dot2; }
+.ectl-wait__dot--3 { animation-name: ectl-dot3; }
+@keyframes ectl-dot1 { 0%, 24.9% { background: transparent; border-color: #8b8fb8; } 25%, 100% { background: #0aa66e; border-color: #0aa66e; } }
+@keyframes ectl-dot2 { 0%, 37.4% { background: transparent; border-color: #8b8fb8; } 37.5%, 100% { background: #0aa66e; border-color: #0aa66e; } }
+@keyframes ectl-dot3 { 0%, 49.9% { background: transparent; border-color: #8b8fb8; } 50%, 100% { background: #0aa66e; border-color: #0aa66e; } }
+.ectl-wait__status { display: grid; }
+.ectl-wait__status span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  animation: ectl-step 12s infinite;
+}
+.ectl-wait__status span:nth-child(2) { animation-delay: 1.5s; }
+.ectl-wait__status span:nth-child(3) { animation-delay: 3s; }
+.ectl-wait__status span:nth-child(4) { animation-delay: 4.5s; }
+.ectl-wait__status span:nth-child(5) { animation-delay: 6s; }
+.ectl-wait__status span:nth-child(6) { animation: ectl-last 12s infinite; }
+@keyframes ectl-step { 0%, 12.4% { opacity: 1; } 12.5%, 100% { opacity: 0; } }
+@keyframes ectl-last { 0%, 62.4% { opacity: 0; } 62.5%, 100% { opacity: 1; } }
+.ectl-wait__done { color: #7ee2b8; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) {
+  .ectl-wait__dot, .ectl-wait__status span { animation: none; }
+  .ectl-wait__dot { background: #0aa66e; border-color: #0aa66e; }
+  .ectl-wait__status span:nth-child(6) { opacity: 1; }
 }
 </style>
