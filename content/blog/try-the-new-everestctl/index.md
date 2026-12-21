@@ -1,6 +1,6 @@
 ---
 title: "Try the new everestctl: manage OpenEverest v2 from your terminal"
-date: 2026-12-25T05:00:00
+date: 2026-12-22T05:00:00
 draft: false
 image:
     url: images/cover.png

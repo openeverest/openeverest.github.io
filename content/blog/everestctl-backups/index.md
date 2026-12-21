@@ -1,6 +1,6 @@
 ---
 title: "Backups from your terminal with the new everestctl"
-date: 2026-12-25T05:05:00
+date: 2026-12-22T05:05:00
 draft: false
 image:
     url: images/cover.png
