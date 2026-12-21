@@ -105,6 +105,7 @@ Add the chart repositories used for the prerequisites:
 
 ```bash
 helm repo add jetstack https://charts.jetstack.io
+helm repo add openeverest https://openeverest.github.io/helm-charts/
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
 helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
 helm repo add vm https://victoriametrics.github.io/helm-charts
@@ -149,22 +150,36 @@ helm upgrade --install victoria-logs vm/victoria-logs-single \
   --namespace victoria
 ```
 
-Install the OpenEverest CRDs and core:
+Install the OpenEverest core. The chart includes the CRDs, so no separate CRD
+release is required:
 
 ```bash
-helm upgrade --install everest-crds \
-  oci://ghcr.io/openeverest/charts/everest-crds \
+helm install everest-core openeverest/openeverest \
   --version 2.0.0-alpha.2 \
   --namespace everest-system \
   --create-namespace
-
-helm upgrade --install openeverest \
-  oci://ghcr.io/openeverest/charts/openeverest \
-  --version 2.0.0-alpha.2 \
-  --namespace everest-system
 ```
 
-Then install the MariaDB provider and the OpenTelemetry extension:
+## Install the MariaDB provider and OpenTelemetry extension
+
+The Plugin Hub is the simplest path because the OpenEverest v2 UI already
+bundles it. You can install providers and monitoring integrations directly
+from the catalog, without preparing separate charts.
+
+{{< tabs id="provider-otel-install" label="Choose how to install the provider and extension" >}}
+{{< tab name="Plugin Hub" >}}
+Open **Plugin Hub**, select **MariaDB** in the providers view, and click
+**Install**. In the integrations view, open **OpenTelemetry** and install it the
+same way. The detail drawer shows the versions, capabilities, supported
+topologies, and maintenance metadata before installation:
+
+![The MariaDB provider detail drawer in the OpenEverest Plugin Hub](mariadb-install-drawer.png)
+
+After installation, the drawer switches from **Install** to **Uninstall** and
+the provider or extension reports its installed version in the catalog.
+{{< /tab >}}
+{{< tab name="Helm" >}}
+You can install the same catalog entries from the command line:
 
 ```bash
 helm upgrade --install provider-mariadb \
@@ -179,6 +194,8 @@ helm upgrade --install monitoring-otel \
 
 The collector image must include the Prometheus and filelog receivers, the
 `k8sattributes`, `filter`, and `transform` processors, and both OTLP exporters.
+{{< /tab >}}
+{{< /tabs >}}
 
 Confirm the provider registered and the extension claimed its class:
 
