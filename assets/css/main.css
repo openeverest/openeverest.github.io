@@ -90,6 +90,42 @@
     @apply border-l-4 border-gray-300 pl-4 italic my-6;
   }
 
+  .blog-tabs {
+    @apply my-8 overflow-hidden rounded-xl border border-gray-200 bg-white;
+  }
+
+  .blog-tabs__list {
+    @apply flex flex-wrap gap-2 border-b border-gray-200 bg-gray-50 p-3;
+  }
+
+  .blog-tabs__tab {
+    @apply rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-700 transition-colors;
+  }
+
+  .blog-tabs__tab:hover {
+    @apply border-[#7790DE] text-[#161641];
+  }
+
+  .blog-tabs__tab[aria-selected="true"] {
+    @apply border-[#161641] bg-[#161641] text-white;
+  }
+
+  .blog-tabs__tab:focus-visible {
+    @apply outline-2 outline-offset-2 outline-[#7790DE];
+  }
+
+  .blog-tabs__panel {
+    @apply p-6;
+  }
+
+  .blog-tabs.is-js .blog-tabs__panel[data-inactive] {
+    @apply hidden;
+  }
+
+  .blog-tabs__panel > :last-child {
+    @apply mb-0;
+  }
+
   .hero-content {
     position: relative;
     z-index: 1;

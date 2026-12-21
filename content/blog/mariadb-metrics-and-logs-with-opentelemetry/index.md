@@ -2,6 +2,8 @@
 title: "Send MariaDB metrics and logs to VictoriaMetrics with OpenTelemetry"
 date: 2026-12-18T21:00:00
 draft: true
+image:
+  url: maria-vm-blog-cover.jpg
 authors:
   - spron-in
 tags:
@@ -33,16 +35,7 @@ VictoriaLogs.
 
 ## How the data moves
 
-```mermaid
-flowchart LR
-    P["provider-mariadb"] -->|publishes metrics + log stream| I["Instance status"]
-    I -->|OpenMetrics endpoint| C["Destination collector"]
-    I -->|container stream| A["Node log agents"]
-    A -->|internal OTLP| C
-    C -->|Basic Auth + OTLP/HTTP| V["vmauth"]
-    V -->|metrics route| M["VictoriaMetrics"]
-    V -->|logs route| L["VictoriaLogs"]
-```
+![MariaDB metrics and logs flow through OpenTelemetry to the VictoriaMetrics and VictoriaLogs backends](otel-data-flow.svg)
 
 For metrics, the extension creates one `PodMonitor` per provider component. Its
 Target Allocator discovers the published exporter endpoints and hands them to
@@ -194,6 +187,14 @@ kubectl get providers mariadb
 kubectl get monitoringclasses opentelemetry
 ```
 
+The stack below shows the relationship between the VictoriaMetrics components
+used in this post. In this setup, OpenTelemetry sends both signals to `vmauth`;
+`vmauth` then routes metrics and logs to their respective storage services.
+
+![VictoriaStack architecture](victoriastack.webp)
+
+*Image: [VictoriaMetrics stack documentation](https://docs.victoriametrics.com/victoriastack/).*
+
 ## Put vmauth in front of VictoriaStack
 
 Production traffic should cross one authenticated, routable VictoriaStack
@@ -246,6 +247,21 @@ from the OpenEverest destination's `spec.tls.ca.secretKeyRef`.
 
 ## Connect OpenTelemetry to vmauth
 
+Choose the UI or a custom resource. Both create the same
+`MonitoringDestination` resource.
+
+{{< tabs id="otel-destination" label="Choose how to create the destination" >}}
+{{< tab name="Web UI" >}}
+Open **Backups storage & monitoring > Monitoring destinations**, select **Add
+destination**, and choose the `OpenTelemetry (OTLP)` type. Enter the metrics
+and logs ingestion endpoints, authentication details, protocols, headers, and
+scrape interval:
+
+![The Add monitoring destination form with OpenTelemetry endpoints and authentication settings](otel-destination-ui.png)
+
+The UI writes the Kubernetes resource shown in the **Custom resource** tab.
+{{< /tab >}}
+{{< tab name="Custom resource" >}}
 Create a destination in the same namespace as the database:
 
 ```yaml
@@ -288,6 +304,8 @@ spec:
 control logs. If the logs values are omitted, the extension uses the metrics
 endpoint for both signals. The separate fields let one destination point to
 different services or use a different transport for each signal.
+{{< /tab >}}
+{{< /tabs >}}
 
 The OTLP/HTTP exporter appends `/v1/metrics` and `/v1/logs`. `vmauth` removes
 only the first `/metrics` or `/logs` route segment, leaving the native
@@ -301,7 +319,14 @@ ingestion credentials.
 
 ## Send a MariaDB Instance to the destination
 
-Now create a small MariaDB Instance and name the destination in
+In the OpenEverest UI, choose the OpenTelemetry destination during the
+**Monitoring** step of MariaDB creation. A cluster can send telemetry to more
+than one destination if needed.
+
+![The MariaDB creation wizard with the OpenTelemetry destination selected](mariadb-otel-ui.png)
+
+You can do the same declaratively by creating a small MariaDB Instance and
+naming the destination in
 `spec.monitoring.destinations`:
 
 ```yaml
@@ -451,3 +476,15 @@ That same pattern works when a provider adds native JSON logs, a sidecar stream
 for file-based audit logs, or metrics with different credentials and TLS. The
 destination stays an OpenEverest resource, and the provider remains the only
 place that knows database-specific details.
+
+<div class="not-prose" style="display:flex;align-items:center;justify-content:space-between;gap:1.5rem;margin:2.5rem 0 2rem;padding:1.5rem;border:1px solid #dce2ec;border-radius:14px;background:#f7f9fc;flex-wrap:wrap">
+  <div style="max-width:38rem">
+    <strong style="display:block;margin-bottom:.35rem;color:#161641;font-size:1.25rem">Try the complete MariaDB observability path</strong>
+    <span style="color:#5f6b7d">Run OpenEverest in your Kubernetes cluster, connect a MariaDB Instance to OpenTelemetry, and explore VictoriaStack and MariaDB with their upstream communities.</span>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:.65rem">
+    <a href="https://openeverest.io/docs/next/quick-install/" style="display:inline-flex;align-items:center;min-height:42px;padding:.65rem 1rem;border-radius:7px;background:#161641;color:#fff;font-weight:650;text-decoration:none">Try OpenEverest</a>
+    <a href="https://docs.victoriametrics.com/victoriastack/" style="display:inline-flex;align-items:center;min-height:42px;padding:.65rem 1rem;border:1px solid #161641;border-radius:7px;background:#fff;color:#161641;font-weight:650;text-decoration:none">VictoriaStack docs</a>
+    <a href="https://mariadb.org/" style="display:inline-flex;align-items:center;min-height:42px;padding:.65rem 1rem;border:1px solid #161641;border-radius:7px;background:#fff;color:#161641;font-weight:650;text-decoration:none">MariaDB Foundation</a>
+  </div>
+</div>
