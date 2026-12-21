@@ -480,6 +480,21 @@ The walkthrough used about half of the CLI. `everestctl` reaches your cluster in
 - **Through the OpenEverest API**, after `auth login`. These commands ignore your kubeconfig.
 - **Through your kubeconfig**, like `kubectl`, with no login.
 
+<div class="ectl-paths" role="img" aria-label="Commands that use the API go from everestctl to the OpenEverest server, which talks to your cluster, after auth login. Commands that use your kubeconfig go from everestctl straight to your cluster, like kubectl.">
+  <div class="ectl-paths__row">
+    <span class="ectl-paths__node">everestctl</span>
+    <span class="ectl-paths__arrow">after <code>auth login</code></span>
+    <span class="ectl-paths__node ectl-paths__node--api">OpenEverest API</span>
+    <span class="ectl-paths__arrow"></span>
+    <span class="ectl-paths__node">your cluster</span>
+  </div>
+  <div class="ectl-paths__row">
+    <span class="ectl-paths__node">everestctl</span>
+    <span class="ectl-paths__arrow ectl-paths__arrow--long">your kubeconfig, like <code>kubectl</code></span>
+    <span class="ectl-paths__node">your cluster</span>
+  </div>
+</div>
+
 **Through the API (log in first):**
 
 <div class="ectl-table-wrap">
@@ -647,5 +662,52 @@ If you used kind, run `kind delete cluster --name openeverest` instead. On any o
   .ectl-wait__dot, .ectl-wait__status span { animation: none; }
   .ectl-wait__dot { background: #0aa66e; border-color: #0aa66e; }
   .ectl-wait__status span:nth-child(6) { opacity: 1; }
+}
+.ectl-paths {
+  display: flex;
+  flex-direction: column;
+  gap: .8rem;
+  margin: 1.4rem 0 1.8rem;
+  padding: 1rem;
+  border: 1px solid #dce3ee;
+  border-radius: .8rem;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(22, 22, 65, .05);
+}
+.ectl-paths__row { display: flex; align-items: center; }
+.ectl-paths__node {
+  flex: 0 0 auto;
+  padding: .35rem .8rem;
+  border-radius: .5rem;
+  background: #eef1f6;
+  color: #161641;
+  font-weight: 700;
+  font-size: .85rem;
+}
+.ectl-paths__node--api { background: #161641; color: #fff; }
+.ectl-paths__arrow {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 2rem;
+  margin: 0 .4rem;
+  padding-bottom: .35rem;
+  border-bottom: 2px solid #8b8fb8;
+  color: #555;
+  font-size: .75rem;
+  text-align: center;
+}
+.ectl-paths__arrow::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  bottom: -6px;
+  border: 5px solid transparent;
+  border-left: 8px solid #8b8fb8;
+}
+.ectl-paths__arrow--long { flex-grow: 2.6; }
+@media (max-width: 640px) {
+  .ectl-paths { padding: .8rem .6rem; }
+  .ectl-paths__node { flex-shrink: 1; min-width: 0; font-size: .72rem; padding: .3rem .4rem; text-align: center; }
+  .ectl-paths__arrow { min-width: 1.4rem; margin: 0 .25rem; font-size: .62rem; }
 }
 </style>
