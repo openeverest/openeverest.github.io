@@ -173,7 +173,7 @@ Open **Plugin Hub**, select **MariaDB** in the providers view, and click
 same way. The detail drawer shows the versions, capabilities, supported
 topologies, and maintenance metadata before installation:
 
-![The MariaDB provider detail drawer in the OpenEverest Plugin Hub](mariadb-install-drawer.png)
+<img src="mariadb-install-drawer.png" alt="The MariaDB provider detail drawer in the OpenEverest Plugin Hub" style="display:block;width:100%;max-width:480px;height:auto;margin:0 auto;">
 
 After installation, the drawer switches from **Install** to **Uninstall** and
 the provider or extension reports its installed version in the catalog.
