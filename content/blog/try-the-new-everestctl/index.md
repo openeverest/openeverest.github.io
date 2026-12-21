@@ -1,5 +1,5 @@
 ---
-title: "Try the new everestctl: manage OpenEverest 2 from your terminal"
+title: "Try the new everestctl: manage OpenEverest v2 from your terminal"
 date: 2026-12-25T05:00:00
 draft: false
 image:
@@ -16,16 +16,16 @@ tags:
   - tutorial
   - k3d
 summary: 
-  OpenEverest 2 has a new command-line tool, and it isn't released yet. This walkthrough builds it from source and shows how to use it from your terminal, with MongoDB as the example database: create an instance, watch it, change it and delete it. It also covers every v2 command, so you can try it before it ships and tell us what to fix.
+  OpenEverest v2 has a new command-line tool, and it isn't released yet. This walkthrough builds it from source and shows how to use it from your terminal, with MongoDB as the example database: create an instance, watch it, change it and delete it. It also covers every v2 command, so you can try it before it ships and tell us what to fix.
 ---
 
-This walkthrough shows how to use the new `everestctl` to manage OpenEverest 2 entirely from your terminal. It runs on a local Kubernetes cluster, and uses MongoDB as the example database. By the end you'll have built the CLI from source, logged in, and created, watched, changed and deleted an instance. You'll also have a map of every command the v2 CLI has.
+This walkthrough shows how to use the new `everestctl` to manage OpenEverest v2 entirely from your terminal. It runs on a local Kubernetes cluster, and uses MongoDB as the example database. By the end you'll have built the CLI from source, logged in, and created, watched, changed and deleted an instance. You'll also have a map of every command the v2 CLI has.
 
-A note before we start: **the v2 `everestctl` is not released yet.** OpenEverest 2 is in Alpha, and no release so far has shipped a binary for it. That's exactly why this post exists. Commands and flags can still change, and if something here is confusing or broken, now is when it can be fixed. [Tell us what you find](#9-tell-us-what-you-find) says how.
+A note before we start: **the v2 `everestctl` is not released yet.** OpenEverest v2 is in Alpha, and no release so far has shipped a binary for it. That's exactly why this post exists. Commands and flags can still change, and if something here is confusing or broken, now is when it can be fixed. [Tell us what you find](#9-tell-us-what-you-find) says how.
 
 If you've read earlier OpenEverest tutorials, such as [running OpenEverest on your laptop](https://openeverest.io/blog/running-openeverest-on-my-laptop/) or [on GKE](https://openeverest.io/blog/running-openeverest-on-gke/), you've seen `everestctl install` and the UI. That's the 1.x CLI. The commands below are new.
 
-You'll need a machine with **Docker and at least 8 GB of memory for it**, and a **basic understanding of Kubernetes**.
+You'll need a machine with *Docker and at least 8 GB of memory for it*, and a *basic understanding of Kubernetes*.
 
 **In this guide:**
 
@@ -103,8 +103,8 @@ k3d-openeverest-server-0   Ready    control-plane   11s   v1.37.1+k3s1
 
 k3d is just the quickest way to get a cluster on your laptop. Nothing after this step depends on it, so you can use kind, minikube, an existing k3s cluster or a managed cluster (EKS, GKE, AKS) instead. It needs:
 
-- **Three nodes that can run pods**, one for each replica set member.
-- **A default StorageClass**, for the members' volumes. Check with `kubectl get storageclass`: one should be marked `(default)`.
+- *Three nodes that can run pods*, one for each replica set member.
+- *A default StorageClass*, for the members' volumes. Check with `kubectl get storageclass`: one should be marked `(default)`.
 
 With [kind](https://kind.sigs.k8s.io/), for example, use three workers. kind doesn't run pods on its control-plane node, so a control plane and two workers would leave one member `Pending`:
 
@@ -122,7 +122,7 @@ EOF
 
 ## 2. Install OpenEverest and the MongoDB provider
 
-OpenEverest 2 is installed with Helm. Set your own admin password at install time with `server.initialAdminPassword`, so you don't have to dig it out of a Secret later:
+OpenEverest v2 is installed with Helm. Set your own admin password at install time with `server.initialAdminPassword`, so you don't have to dig it out of a Secret later:
 
 ```bash
 helm repo add openeverest https://openeverest.github.io/helm-charts/
@@ -148,7 +148,7 @@ See other providers and plugins on the website https://openeverest.io/extensions
 
 > ***Note:*** Setting a password is optional. If you leave `server.initialAdminPassword` out, the chart generates a random one. Once you've built the CLI in step 3, `everestctl accounts initial-admin-password` prints it.
 
-> ***Important!*** Keep `--version`. Without it, Helm installs the newest stable release, which is OpenEverest 1.x.
+> ***Important!*** Keep `--version`. Without it, Helm installs the latest stable release, which is OpenEverest 1.x.
 
 Wait until the pods are running:
 
@@ -161,7 +161,7 @@ everest-core-plugin-hub-7f5b79d475-c9n2c   1/1     Running   0          53s
 everest-server-85458d5d5f-qpf9j            1/1     Running   0          53s
 ```
 
-OpenEverest core doesn't run any database by itself. Each technology comes from a **provider**. Install the MongoDB one. Its chart also installs the Percona Operator for MongoDB, which does the actual work:
+OpenEverest core doesn't run any database by itself. Each technology comes from a [Provider](https://openeverest.io/docs/next/extend/providers/). Install the MongoDB one. Its chart also installs the Percona Operator for MongoDB, which does the actual work:
 
 ```bash
 helm install provider-percona-server-mongodb \
@@ -355,6 +355,8 @@ Why the `--set`? The preset is sized for a real server. Kubernetes reserves each
 
 `--wait` is made for scripts. Its exit code says what happened:
 
+<div class="ectl-table-wrap">
+
 | Exit code | Meaning |
 |---|---|
 | `0` | Ready |
@@ -362,11 +364,11 @@ Why the `--set`? The preset is sized for a real server. Kubernetes reserves each
 | `124` | `--timeout` passed (default `10m`), the same code as `timeout(1)` |
 | `130` | You pressed Ctrl-C |
 
+</div>
+
 Ctrl-C only stops the waiting. The instance keeps provisioning.
 
-> ***Note:*** `--version 7.0.43` replaces the preset's MongoDB 8.0.32, which refuses to start on Linux kernel 6.19 and newer ([SERVER-136848](https://jira.mongodb.org/browse/SERVER-136848)). Your cluster's nodes use the kernel Docker runs on. If that's older than 6.19, you can leave `--version` out.
-
-> ***Note:*** `--provider percona-server-mongodb` on its own doesn't work yet. It sends no component settings, and the MongoDB provider rejects the instance. Use a preset, or give every setting yourself with `--set` or `-f`.
+> ***Note:*** `--version 7.0.43` replaces the preset's MongoDB 8.0.32, which refuses to start on Linux kernel 6.19 and newer ([SERVER-136848](https://jira.mongodb.org/browse/SERVER-136848)). Your cluster's nodes use the kernel Docker runs on. If that's older than 6.19, you can leave `--version` out. The preset itself is needed because `--provider percona-server-mongodb` on its own doesn't work yet: it sends no component settings, and the MongoDB provider rejects the instance. Use a preset, or give every setting yourself with `--set` or `-f`.
 
 `--clusterpreset <name>` uses a cluster-wide preset, and `--preset <name>` one that lives in a single namespace. Your team can add its own. Anything you pass with `--version`, `--set` or `-f` overrides the preset's value.
 
@@ -462,6 +464,8 @@ The walkthrough used about half of the CLI. `everestctl` reaches your cluster in
 
 **Through the API (log in first):**
 
+<div class="ectl-table-wrap">
+
 | Command | What it does |
 |---|---|
 | `everestctl auth login` / `logout` | Log in to, or out of, an OpenEverest server |
@@ -472,7 +476,11 @@ The walkthrough used about half of the CLI. `everestctl` reaches your cluster in
 | `everestctl backup create` / `list` / `delete` | On-demand backups of an instance |
 | `everestctl restore create` / `list` / `delete` | Restore an instance from a backup |
 
+</div>
+
 **Through your kubeconfig:**
+
+<div class="ectl-table-wrap">
 
 | Command | What it does |
 |---|---|
@@ -481,9 +489,11 @@ The walkthrough used about half of the CLI. `everestctl` reaches your cluster in
 | `everestctl settings rbac validate` / `can` | Check RBAC policies |
 | `everestctl extension list` / `install` / `uninstall` / `run` | Plugins from the Plugin Hub |
 
+</div>
+
 Short names: `provider` → `prov`, `backup-storage` → `bs`, `backup-class` → `bc`, `list` → `ls`. Add `-o json` or `-o yaml` to any command for machine-readable output, and `--help` for examples.
 
-> ***Important!*** Leave these alone on OpenEverest 2: `namespaces` and `status` still target OpenEverest 1.x.
+> ***Important!*** Leave these alone on OpenEverest v2: `namespaces` and `status` still target OpenEverest 1.x.
 
 For backups, see the next post, [Backups from your terminal with the new everestctl](https://openeverest.io/blog/everestctl-backups/). It sets up an S3 bucket in your cluster, then backs up and restores the database with `backup-storage`, `backup` and `restore`.
 
@@ -538,3 +548,41 @@ If you used kind, run `kind delete cluster --name openeverest` instead. On any o
     Star the Repo
   </a>
 </div>
+
+<style>
+.ectl-table-wrap {
+  margin: 1.4rem 0 1.8rem;
+  overflow-x: auto;
+  border: 1px solid #dce3ee;
+  border-radius: .8rem;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(22, 22, 65, .05);
+}
+.ectl-table-wrap table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: .92rem;
+}
+.ectl-table-wrap th,
+.ectl-table-wrap td {
+  padding: .8rem 1rem;
+  border: 0;
+  border-bottom: 1px solid #e5eaf1;
+  text-align: left;
+  vertical-align: top;
+}
+.ectl-table-wrap thead th {
+  background: #161641;
+  color: #fff;
+  font-size: .75rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.ectl-table-wrap tbody tr:nth-child(even) { background: #f8f9fc; }
+.ectl-table-wrap tbody tr:last-child td { border-bottom: 0; }
+.ectl-table-wrap tbody td:first-child { color: #161641; font-weight: 650; }
+@media (max-width: 640px) {
+  .ectl-table-wrap { margin-left: -1rem; margin-right: -1rem; border-left: 0; border-right: 0; border-radius: 0; }
+}
+</style>

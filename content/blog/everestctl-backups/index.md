@@ -21,7 +21,7 @@ summary:
 
 This post shows how to handle backups from your terminal with the new `everestctl`. You'll use three groups of commands: `backup-storage` to tell OpenEverest where backups go, `backup` to take one, and `restore` to bring it back. MongoDB is just the example database here.
 
-It picks up where [Try the new everestctl](https://openeverest.io/blog/try-the-new-everestctl/) left off. You have OpenEverest 2 and the MongoDB provider on a local cluster, and an `everestctl` you built from source. You'll give the database somewhere to keep its backups, take a backup, change the data, and restore it.
+It picks up where [Try the new everestctl](https://openeverest.io/blog/try-the-new-everestctl/) left off. You have OpenEverest v2 and the MongoDB provider on a local cluster, and an `everestctl` you built from source. You'll give the database somewhere to keep its backups, take a backup, change the data, and restore it.
 
 Everything here was run on OpenEverest `2.0.0-alpha.2`, MongoDB provider `0.7.0` and `everestctl` built from `main` at `6955bb3e`. The v2 CLI isn't released yet, so commands can still change.
 
