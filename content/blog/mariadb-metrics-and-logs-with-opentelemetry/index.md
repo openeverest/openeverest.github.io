@@ -142,11 +142,22 @@ helm upgrade --install victoria vm/victoria-metrics-k8s-stack \
   --create-namespace \
   --set vmagent.enabled=false \
   --set vmauth.enabled=true \
+  --set vmauth.spec.selectAllByDefault=true \
+  --set vmauth.spec.unauthorizedUserAccessSpec.disabled=true \
   --set grafana.enabled=false \
   --set alertmanager.enabled=false \
   --set vmalert.enabled=false \
   --set vlsingle.enabled=true
 ```
+
+The two `vmauth.spec` values turn `vmauth` into an authentication gateway.
+`selectAllByDefault` makes it load the `VMUser` resources you create below.
+Disabling `unauthorizedUserAccessSpec` removes the chart's default route, which
+otherwise forwards requests without valid credentials to VictoriaMetrics.
+
+The chart also installs kube-state-metrics, node-exporter, default rules, and
+scrape definitions for Kubernetes components. Nothing scrapes them while the
+VMAgent is disabled, but they start producing metrics if you enable it later.
 
 Install the OpenEverest core. The chart includes the CRDs, so no separate CRD
 release is required:
@@ -213,10 +224,29 @@ used in this post. In this setup, OpenTelemetry sends both signals to `vmauth`;
 ## Put vmauth in front of VictoriaStack
 
 Production traffic should cross one authenticated, routable VictoriaStack
-endpoint instead of reaching each storage backend directly. Create an
-OTel-specific `VMUser` with only ingestion routes:
+endpoint instead of reaching each storage backend directly. The chart already
+deployed `vmauth`, so all that is left is to define who can use it.
+
+Create two users: `opentelemetry` can only write, and `observer` can only read.
+Replace both passwords before applying the manifest:
 
 ```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: opentelemetry-vmauth
+  namespace: victoria
+stringData:
+  password: replace-with-writer-password
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: observer-vmauth
+  namespace: victoria
+stringData:
+  password: replace-with-reader-password
+---
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMUser
 metadata:
@@ -237,26 +267,63 @@ spec:
         - /logs/insert/opentelemetry/.*
       drop_src_path_prefix_parts: 1
       static:
-        url: http://victoria-logs-victoria-logs-single-server.victoria.svc:9428
-```
-
-Create the `opentelemetry-vmauth` Secret with a password. Configure the
-`VMAuth` to select the `VMUser` resources. In this example, `selectAllByDefault:
-true` selects all VMUsers in the operator's scope, and no unauthorized user
-routes are configured:
-
-```yaml
+        url: http://vlsingle-victoria-victoria-metrics-k8s-stack.victoria.svc:9428
+---
 apiVersion: operator.victoriametrics.com/v1beta1
-kind: VMAuth
+kind: VMUser
 metadata:
-  name: victoria-victoria-metrics-k8s-stack
+  name: observer
   namespace: victoria
 spec:
-  selectAllByDefault: true
+  username: observer
+  passwordRef:
+    name: observer-vmauth
+    key: password
+  targetRefs:
+    - paths:
+        - /metrics/api/v1/query
+        - /metrics/api/v1/query_range
+        - /metrics/api/v1/series
+        - /metrics/api/v1/labels
+        - /metrics/api/v1/label/.+/values
+      drop_src_path_prefix_parts: 1
+      static:
+        url: http://vmsingle-victoria-victoria-metrics-k8s-stack.victoria.svc:8428
+    - paths:
+        - /logs/select/.*
+      drop_src_path_prefix_parts: 1
+      static:
+        url: http://vlsingle-victoria-victoria-metrics-k8s-stack.victoria.svc:9428
 ```
 
-For a real installation, use a `userSelector` and `userNamespaceSelector` to
-bound which VMUsers are admitted instead of relying on `selectAllByDefault`.
+The `observer` metrics routes are listed one by one because `/api/v1/` also
+contains write and delete endpoints in VictoriaMetrics.
+
+Check that `vmauth` rejects anonymous requests and accepts the reader:
+
+```bash
+kubectl -n victoria port-forward \
+  svc/vmauth-victoria-victoria-metrics-k8s-stack 8427:8427
+```
+
+In a second terminal:
+
+```bash
+# No credentials: 401
+curl -s -o /dev/null -w '%{http_code}\n' \
+  'http://127.0.0.1:8427/metrics/api/v1/query?query=1'
+
+# Reader credentials: 200
+curl -s -o /dev/null -w '%{http_code}\n' \
+  -u observer:replace-with-reader-password \
+  'http://127.0.0.1:8427/metrics/api/v1/query?query=1'
+```
+
+`selectAllByDefault` admits every `VMUser` the operator can see. For a real
+installation, set `vmauth.spec.userSelector` and
+`vmauth.spec.userNamespaceSelector` in the chart values instead. Keep `vmauth`
+settings in the chart values rather than editing the `VMAuth` resource, because
+the next `helm upgrade` can revert manual changes.
 Terminate TLS at `vmauth` or at the ingress in front of it, and reference the CA
 from the OpenEverest destination's `spec.tls.ca.secretKeyRef`.
 
@@ -277,7 +344,9 @@ scrape interval:
 The UI writes the Kubernetes resource shown in the **Custom resource** tab.
 {{< /tab >}}
 {{< tab name="Custom resource" >}}
-Create a destination in the same namespace as the database:
+Create a destination in the same namespace as the database. A Secret cannot be
+referenced across namespaces, so `victoria-writer` repeats the `opentelemetry`
+username and the same password you stored in `opentelemetry-vmauth`:
 
 ```yaml
 apiVersion: v1
@@ -287,7 +356,7 @@ metadata:
   namespace: databases
 stringData:
   username: opentelemetry
-  password: replace-me
+  password: replace-with-writer-password
 ---
 apiVersion: monitoring.openeverest.io/v1alpha1
 kind: MonitoringDestination
@@ -321,10 +390,8 @@ only the first `/metrics` or `/logs` route segment, leaving the native
 VictoriaMetrics and VictoriaLogs ingestion paths.
 
 The write credentials are injected by `secretKeyRef` into the destination
-collector; the node log agents never see them. Create a separate read-only
-`VMUser` for dashboards and operators. It can route `/metrics/api/.*` to
-VictoriaMetrics and `/logs/select/.*` to VictoriaLogs without sharing the
-ingestion credentials.
+collector; the node log agents never see them. Dashboards and operators use the
+`observer` account, so they never need the ingestion credentials.
 
 ## Send a MariaDB Instance to the destination
 
@@ -407,7 +474,7 @@ kubectl -n victoria port-forward \
   svc/vmauth-victoria-victoria-metrics-k8s-stack 8427:8427
 
 curl -G \
-  -u observer:replace-me \
+  -u observer:replace-with-reader-password \
   --data-urlencode 'query=mysql_up{openeverest_instance="orders"}' \
   http://127.0.0.1:8427/metrics/api/v1/query
 ```
@@ -432,7 +499,7 @@ Query VictoriaLogs through the same `vmauth` service and the read-only user:
 
 ```bash
 curl -G \
-  -u observer:replace-me \
+  -u observer:replace-with-reader-password \
   --data-urlencode 'query=openeverest_instance:="orders"' \
   --data-urlencode 'limit=20' \
   http://127.0.0.1:8427/logs/select/logsql/query
