@@ -144,10 +144,8 @@ helm upgrade --install victoria vm/victoria-metrics-k8s-stack \
   --set vmauth.enabled=true \
   --set grafana.enabled=false \
   --set alertmanager.enabled=false \
-  --set vmalert.enabled=false
-
-helm upgrade --install victoria-logs vm/victoria-logs-single \
-  --namespace victoria
+  --set vmalert.enabled=false \
+  --set vlsingle.enabled=true
 ```
 
 Install the OpenEverest core. The chart includes the CRDs, so no separate CRD
@@ -306,14 +304,8 @@ spec:
   parameters:
     endpoint: http://vmauth-victoria-victoria-metrics-k8s-stack.victoria.svc:8427/metrics/opentelemetry
     protocol: http/protobuf
-    headers:
-      AccountID: "0"
-      ProjectID: "0"
     logsEndpoint: http://vmauth-victoria-victoria-metrics-k8s-stack.victoria.svc:8427/logs/insert/opentelemetry
     logsProtocol: http/protobuf
-    logsHeaders:
-      AccountID: "0"
-      ProjectID: "0"
     interval: 30s
 ```
 
