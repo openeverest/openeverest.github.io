@@ -1,6 +1,7 @@
 ---
 title: "From the Hub to Your First DuckDB Query in 6 Minutes"
 date: 2026-12-22T12:00:00+03:00
+# Publish only after the PostgreSQL picker and file upload are released in plugin-duckdb.
 draft: true
 image:
   url: e2e/first-query-success.png
@@ -53,7 +54,7 @@ resource that the solution needs.
 The plan presents the matching catalog and storage resources instead of
 asking for names from memory:
 
-![Ready PostgreSQL and storage prerequisites selected in the solution](e2e/prerequisites.png)
+![Ready PostgreSQL and storage prerequisites selected in the solution](e2e/selected-prerequisites.png)
 
 That distinction matters. The Hub can install a provider, but it should not
 claim that a provider's presence means a usable database or bucket exists.
@@ -70,7 +71,7 @@ Open the DuckDB Explorer before a lake exists and it shows the setup wizard.
 It reuses the same concrete prerequisites and creates one idempotent DuckLake
 Instance:
 
-![The DuckLake setup wizard using discovered resources](e2e/setup-wizard.png)
+![The DuckLake setup wizard using discovered resources](e2e/ducklake-setup.png)
 
 The provider still owns catalog and object-state correctness. The plugin is
 only the glue that collects the two references and calls the OpenEverest API.
@@ -85,9 +86,7 @@ databases do not get a misleading DuckDB menu item.
 ## From Ready lake to ready compute
 
 Opening the workspace creates or reuses one read-only DuckDB endpoint. The UI
-waits for the endpoint to become usable before enabling the query:
-
-![The endpoint becomes ready and the workspace opens](e2e/workspace-ready.png)
+waits for the endpoint to become usable before enabling the query.
 
 DuckLake remains the durable boundary: PostgreSQL catalog plus retained
 Parquet objects. The DuckDB endpoint remains disposable query compute. The
@@ -98,10 +97,41 @@ guided flow connects them; it does not merge them.
 The Explorer provides a sample `SELECT 1` query so the first validation does
 not require an import or a custom dataset:
 
-![A successful first query in the DuckDB workspace](e2e/first-query.png)
+![A successful first query in the DuckDB workspace](e2e/first-query-success.png)
 
-After that, the same workspace is available for table exploration, PostgreSQL
-or file imports, SQL, snapshot history, jobs, and external clients.
+## Query your own data
+
+`SELECT 1` proves the wiring. The next step is the data you already have.
+
+Click **Import data**, pick the PostgreSQL Instance, and pick a table. There is
+no connection string to copy and no password to paste:
+
+![Picking a table from an existing PostgreSQL Instance](e2e/import-postgres.png)
+
+We imported two tables from a small shop database: 5,000 customers and 100,000
+orders. Each import finished in under 10 seconds. Then we joined them in the
+lake:
+
+```sql
+SELECT c.country, count(*) AS orders, sum(o.amount) AS revenue
+FROM lake.orders o
+JOIN lake.customers c ON c.id = o.customer_id
+GROUP BY c.country
+ORDER BY revenue DESC;
+```
+
+| country | orders | revenue |
+| --- | --- | --- |
+| US | 25000 | 1774864.32 |
+| DE | 25000 | 1774853.60 |
+| BR | 25000 | 1774842.90 |
+| IN | 25000 | 1774832.18 |
+
+![The join running in the DuckDB Explorer](e2e/own-data-query.png)
+
+The query runs on DuckDB against a copy in your object storage, so PostgreSQL
+does not do the analytical work. Have a CSV, JSON, or Parquet file instead?
+**Upload file** turns it into a table in the same lake.
 
 ## The measured run
 
