@@ -1,11 +1,10 @@
 ---
 title: "7.4 Million Taxi Trips in DuckDB on Kubernetes"
 date: 2026-12-22T12:00:00+03:00
-# Publish only after all of these are released, then repeat the steps on the release:
-# - hub#205 (user management in the DuckDB Analytics solution)
-# - plugin-hub#52 (Hub installs apply a plugin's default values)
+# Publish only after:
 # - an OpenEverest release whose bundled Extension Hub has solutions
-# - plugin-duckdb#90 and #91 (column order, bar chart), plugin-user-management#55
+# - the Hub lists plugin-duckdb 0.1.8 or later
+# Screenshots and numbers are from plugin-duckdb 0.1.8.
 draft: true
 image:
   url: images/join.png
@@ -25,8 +24,8 @@ want to join them, fix the bad data, and keep a summary up to date, without
 running a warehouse or loading analytics queries onto your production database.
 
 We did exactly that with DuckDB and DuckLake on OpenEverest, using one month of
-New York yellow taxi trips. This is what it looked like, including what did not
-work from the UI.
+New York yellow taxi trips. This is what it looked like, from an empty lake to a
+scheduled job, including what it does not do yet.
 
 ## What you need
 
@@ -47,10 +46,10 @@ and the storage.
 
 ![Creating a DuckLake: name, namespace, PostgreSQL catalog, backup storage](images/create-lake.png)
 
-The lake was Ready in about 25 seconds. DuckDB access is per user, so the next
-screen sends you to the lake's **Access** tab to add one named after your
-OpenEverest username. In the DuckDB Explorer, click **Create write endpoint**.
-Ours was Ready in about 10 seconds.
+The lake was Ready in about 20 seconds. DuckDB access is per user, so the next
+screen sends you to the lake's **Access** tab. Create an API key named after your
+OpenEverest username with the `readWrite` role. Then, in the DuckDB Explorer,
+click **Create write endpoint**. Ours was Ready in about 15 seconds.
 
 ## Load the trips
 
@@ -69,7 +68,7 @@ Click **Upload file**, choose the file, and name the table `trips`.
 
 ![Uploading the Parquet file into a new table](images/upload-file.png)
 
-7,433,139 rows were queryable about 15 seconds later. For bigger files, import
+7,433,139 rows were queryable in about half a minute. For bigger files, import
 them from object storage instead.
 
 ## Import the zones from PostgreSQL
@@ -97,7 +96,7 @@ LIMIT 10;
 
 ![The ten busiest pickup zones in the DuckDB Explorer](images/join.png)
 
-The first run returned in about 7 seconds. The Upper East Side South had the
+It returned in about 3 seconds. The Upper East Side South had the
 most pickups, 328,973. JFK Airport is the outlier on price: an average of 57.24
 dollars, against 15 to 19 in the busy Manhattan zones.
 
@@ -126,48 +125,33 @@ The old snapshot still has all 7,433,139 rows. Today's table has 7,420,923.
 
 ## Keep a summary up to date
 
-Create the table in the SQL editor:
+Build the summary in the SQL editor and click **Run**:
 
 ```sql
-CREATE TABLE lake.daily_summary (day DATE, trips BIGINT, revenue DOUBLE);
+CREATE OR REPLACE TABLE lake.daily_summary AS
+SELECT CAST(pickup_at AS DATE) AS day, count(*) AS trips,
+       round(sum(total_amount), 2) AS revenue
+FROM lake.trips
+GROUP BY ALL
+ORDER BY day;
 ```
 
-The UI can schedule imports, but not a query you wrote yourself. For that, apply
-a `DuckDBJob`. `MERGE` makes it safe to run again and again:
+Then click **Schedule**, name the job, and give it a cron expression. Ours runs
+every hour. `CREATE OR REPLACE` rebuilds the table on each run, so running it
+twice does no harm.
 
-```yaml
-apiVersion: duckdb.openeverest.io/v1alpha1
-kind: DuckDBJob
-metadata:
-  name: daily-summary
-  namespace: analytics
-spec:
-  endpointRef:
-    name: taxi-duckdb-writer
-  schedule: "0 * * * *"
-  idempotencyKey: daily-summary
-  sql: |
-    MERGE INTO lake.daily_summary AS s
-    USING (
-      SELECT CAST(pickup_at AS DATE) AS day, count(*) AS trips,
-             round(sum(total_amount), 2) AS revenue
-      FROM lake.trips
-      GROUP BY ALL
-    ) AS n
-    ON s.day = n.day
-    WHEN MATCHED THEN UPDATE SET trips = n.trips, revenue = n.revenue
-    WHEN NOT MATCHED THEN INSERT VALUES (n.day, n.trips, n.revenue)
-```
+![Scheduling the SQL from the editor: job name and cron expression](images/schedule.png)
 
-The job then shows up in the Explorer next to the import, where you can pause or
-delete it. We ran it every two minutes while testing; each run took under 10
-seconds.
+You do not have to wait for the next hour: **Run now** starts it immediately.
+Our first run showed Succeeded about 20 seconds later, with one row for each of
+the 30 days. The job sits next to the import, where you can pause or delete it,
+and a failed run shows its error there.
 
-![The scheduled SQL job and the PostgreSQL import in the Explorer](images/jobs.png)
+![The scheduled job next to the PostgreSQL import, and the first summary rows](images/jobs.png)
 
 ## What it does not do yet
 
-- **Scheduling your own SQL** needs the YAML above.
+- **A scheduled job** runs one SQL statement. There are no multi-step pipelines.
 - **Connecting from your laptop** is off by default. An administrator has to
   enable the client API ingress with a host name and TLS.
 - **Browser upload** is limited to 100 MiB.
