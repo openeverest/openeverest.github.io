@@ -8,7 +8,7 @@ topics:
  - security
  - releases
 link: https://github.com/openeverest/provider-percona-server-mongodb/releases/tag/v0.7.1
-summary: Percona Server MongoDB provider v0.7.1 publishes per-component JSON log streams, classifies shared audit output as sensitive, and adds Service annotations and source ranges to exposure settings.
+summary: Percona Provider for MongoDB v0.7.1 publishes per-component JSON log streams, classifies shared audit output as sensitive, and adds Service annotations and source ranges to exposure settings.
 ---
 
 Percona Server MongoDB Instances now publish their logs where monitoring can reach them, and their exposure can be tightened from the UI.
