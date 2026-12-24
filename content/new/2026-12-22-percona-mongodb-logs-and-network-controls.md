@@ -11,7 +11,7 @@ link: https://github.com/openeverest/provider-percona-server-mongodb/releases/ta
 summary: Percona Provider for MongoDB v0.7.1 publishes per-component JSON log streams, classifies shared audit output as sensitive, and adds Service annotations and source ranges to exposure settings.
 ---
 
-Percona Server MongoDB Instances now publish their logs where monitoring can reach them, and their exposure can be tightened from the UI.
+Percona Provider for MongoDB Instances now publish their logs where monitoring can reach them, and their exposure can be tightened from the UI.
 
 Every serving component — the serving engine, the config server, the proxy, and hidden components — now publishes one JSON log stream on stdout and stderr, with MongoDB server and audit log types declared in the provider's monitoring contract. Monitoring extensions can consume provider-owned container logs without knowing any pod or container names; metrics and connections keep publishing independently.
 
