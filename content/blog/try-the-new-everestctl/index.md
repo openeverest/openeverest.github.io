@@ -15,8 +15,7 @@ tags:
   - databases
   - tutorial
   - k3d
-summary: 
-  OpenEverest v2 has a new command-line tool, and it isn't released yet. This walkthrough builds it from source and shows how to use it from your terminal, with MongoDB as the example database: create an instance, watch it, change it and delete it. It also covers every v2 command, so you can try it before it ships and tell us what to fix.
+summary: "OpenEverest v2 has a new command-line tool, and it isn't released yet. This walkthrough builds it from source and shows how to use it from your terminal, with MongoDB as the example database: create an instance, watch it, change it and delete it. It also covers every v2 command, so you can try it before it ships and tell us what to fix."
 ---
 
 This walkthrough shows how to use the new `everestctl` to manage OpenEverest v2 entirely from your terminal. It runs on a local Kubernetes cluster, and uses MongoDB as the example database. By the end you'll have built the CLI from source, logged in, and created, watched, changed and deleted an instance. You'll also have a map of every command the v2 CLI has.
