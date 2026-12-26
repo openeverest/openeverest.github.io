@@ -1,0 +1,32 @@
+{{- /* Accessible tabs for blog content. Each tab is supplied by the tab shortcode. */ -}}
+{{- $inner := .Inner -}}
+{{- $tabs := .Store.Get "tabs" -}}
+{{- $id := .Get "id" | default (printf "tabs-%d" .Ordinal) -}}
+<div class="blog-tabs" data-blog-tabs id="{{ $id }}">
+  <div class="blog-tabs__list" role="tablist"{{ with .Get "label" }} aria-label="{{ . }}"{{ end }}>
+    {{- range $i, $tab := $tabs }}
+    <button
+      type="button"
+      class="blog-tabs__tab"
+      role="tab"
+      id="{{ $id }}-tab-{{ $i }}"
+      aria-controls="{{ $id }}-panel-{{ $i }}"
+      aria-selected="{{ if eq $i 0 }}true{{ else }}false{{ end }}"
+      tabindex="{{ if eq $i 0 }}0{{ else }}-1{{ end }}"
+      data-tab="{{ $i }}">
+      {{ $tab.name }}
+    </button>
+    {{- end }}
+  </div>
+  {{- range $i, $tab := $tabs }}
+  <div
+    class="blog-tabs__panel"
+    role="tabpanel"
+    id="{{ $id }}-panel-{{ $i }}"
+    aria-labelledby="{{ $id }}-tab-{{ $i }}"
+    data-panel="{{ $i }}"
+    {{ if ne $i 0 }}data-inactive{{ end }}>
+    {{ $.Page.RenderString $tab.html | safeHTML }}
+  </div>
+  {{- end }}
+</div>

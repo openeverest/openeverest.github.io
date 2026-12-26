@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">MariaDB metrics and logs flow through OpenTelemetry to VictoriaStack</title>
+  <desc id="desc">The MariaDB provider publishes metrics endpoints and a log stream in Instance status. Metrics are discovered by the Target Allocator. Logs are read by node agents. Both signals converge at the destination collector, pass through vmauth, and are stored in VictoriaMetrics or VictoriaLogs.</desc>
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#5572C7"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#23866B"/>
+    </marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#6B7280"/>
+    </marker>
+    <style>
+      .box { fill: #fff; stroke: #DCE1EA; stroke-width: 2; }
+      .heading { fill: #161641; font-size: 22px; font-weight: 700; }
+      .body { fill: #626B7D; font-size: 15px; }
+      .label { font-size: 14px; font-weight: 700; }
+      .small { fill: #626B7D; font-size: 13px; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="690" rx="24" fill="#F8FAFC"/>
+
+  <g>
+    <rect x="44" y="36" width="344" height="116" rx="14" class="box"/>
+    <text x="68" y="76" class="heading">MariaDB provider</text>
+    <text x="68" y="106" class="body">Publishes database-specific sources</text>
+    <text x="68" y="130" class="small">exporter endpoint · container · pod selector</text>
+  </g>
+
+  <g>
+    <rect x="428" y="36" width="344" height="116" rx="14" fill="#EEF2FF" stroke="#7790DE" stroke-width="2"/>
+    <text x="452" y="76" class="heading">Instance status</text>
+    <text x="452" y="106" class="body">A provider-owned monitoring contract</text>
+    <text x="452" y="130" class="small">metrics source · log stream · identity labels</text>
+  </g>
+
+  <path d="M388 94H428" fill="none" stroke="#6B7280" stroke-width="3" marker-end="url(#arrow-gray)"/>
+  <text x="408" y="24" class="small" text-anchor="middle">publishes</text>
+
+  <line x1="44" y1="184" x2="1156" y2="184" stroke="#E1E6EF"/>
+  <rect x="44" y="168" width="116" height="31" rx="15.5" fill="#EEF2FF"/>
+  <text x="102" y="189" class="label" fill="#5572C7" text-anchor="middle">METRICS</text>
+  <rect x="44" y="370" width="94" height="31" rx="15.5" fill="#EAF7F2"/>
+  <text x="91" y="391" class="label" fill="#23866B" text-anchor="middle">LOGS</text>
+
+  <g>
+    <rect x="428" y="222" width="344" height="104" rx="14" class="box"/>
+    <text x="452" y="258" class="heading">Target Allocator</text>
+    <text x="452" y="288" class="body">Discovers the published metrics endpoint</text>
+  </g>
+
+  <g>
+    <rect x="824" y="222" width="332" height="104" rx="14" class="box"/>
+    <text x="848" y="258" class="heading">Destination collector</text>
+    <text x="848" y="288" class="body">Receives and exports both signals</text>
+  </g>
+
+  <path d="M600 152V204H600V222" fill="none" stroke="#5572C7" stroke-width="3" marker-end="url(#arrow-blue)"/>
+  <text x="616" y="193" class="label" fill="#5572C7">OpenMetrics</text>
+  <path d="M772 274H824" fill="none" stroke="#5572C7" stroke-width="3" marker-end="url(#arrow-blue)"/>
+  <text x="798" y="258" class="small" text-anchor="middle">scrape</text>
+
+  <g>
+    <rect x="428" y="424" width="344" height="104" rx="14" class="box"/>
+    <text x="452" y="460" class="heading">Node log agents</text>
+    <text x="452" y="490" class="body">Filter CRI logs and preserve multiline records</text>
+  </g>
+
+  <path d="M600 152V187C600 205 584 214 566 214H316C292 214 280 230 280 248V446C280 464 302 476 324 476H428" fill="none" stroke="#23866B" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <text x="296" y="347" class="label" fill="#23866B" transform="rotate(-90 296 347)">container stream</text>
+  <path d="M772 476H804C815 476 824 467 824 456V344" fill="none" stroke="#23866B" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <text x="842" y="400" class="small">
+    <tspan x="842">cluster-local</tspan>
+    <tspan x="842" dy="16">OTLP</tspan>
+  </text>
+
+  <g>
+    <rect x="824" y="564" width="332" height="52" rx="14" fill="#161641"/>
+    <text x="990" y="596" fill="#fff" font-size="19" font-weight="700" text-anchor="middle">vmauth + basic authentication</text>
+  </g>
+
+  <path d="M990 326V564" fill="none" stroke="#6B7280" stroke-width="3" marker-end="url(#arrow-gray)"/>
+  <text x="1006" y="453" class="small">OTLP/HTTP</text>
+
+  <g>
+    <rect x="428" y="564" width="166" height="52" rx="14" fill="#EEF2FF" stroke="#5572C7" stroke-width="2"/>
+    <text x="511" y="596" fill="#2D4698" font-size="18" font-weight="700" text-anchor="middle">VictoriaMetrics</text>
+  </g>
+  <g>
+    <rect x="618" y="564" width="166" height="52" rx="14" fill="#EAF7F2" stroke="#23866B" stroke-width="2"/>
+    <text x="701" y="596" fill="#17634F" font-size="18" font-weight="700" text-anchor="middle">VictoriaLogs</text>
+  </g>
+
+  <path d="M824 590H810C792 590 792 650 770 650H511V616" fill="none" stroke="#5572C7" stroke-width="3" marker-end="url(#arrow-blue)"/>
+  <path d="M824 590H784" fill="none" stroke="#23866B" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <text x="642" y="674" class="small" text-anchor="middle">metrics route</text>
+  <text x="804" y="540" class="small" text-anchor="middle">
+    <tspan x="804">logs</tspan>
+    <tspan x="804" dy="15">route</tspan>
+  </text>
+</svg>
