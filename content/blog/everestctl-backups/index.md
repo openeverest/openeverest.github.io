@@ -15,8 +15,7 @@ tags:
   - kubernetes
   - tutorial
   - seaweedfs
-summary: 
-  Learn the backup commands of the new everestctl: set up backup storage, take a backup and restore it, all from your terminal. MongoDB is the example database.
+summary: "Learn the backup commands of the new everestctl: set up backup storage, take a backup and restore it, all from your terminal. MongoDB is the example database."
 ---
 
 This post shows how to handle backups from your terminal with the new `everestctl`. You'll use three groups of commands: `backup-storage` to tell OpenEverest where backups go, `backup` to take one, and `restore` to bring it back. MongoDB is just the example database here.
