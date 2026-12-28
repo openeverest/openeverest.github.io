@@ -34,7 +34,7 @@ Every technology is delivered as a provider, so the catalog keeps growing withou
 - **Relational and distributed SQL**: MySQL, PostgreSQL, MariaDB, Microsoft SQL Server, TiDB
 - **NoSQL**: MongoDB, Apache Cassandra
 - **Analytics**: ClickHouse
-- **In-memory key-value**: Valkey
+- **In-memory key-value**: Valkey, KiviDB
 - **AI model serving**: KServe
 
 See [all technologies](/for/), or build your own provider with the Provider SDK.
