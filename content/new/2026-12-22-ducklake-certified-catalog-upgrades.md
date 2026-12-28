@@ -7,7 +7,7 @@ topics:
  - duckdb
  - releases
 link: https://github.com/openeverest/provider-ducklake/releases/tag/v0.2.0
-summary: DuckLake provider v0.2.0 now backs its claims: catalogs are certified to migrate from DuckDB 1.4.4 to 1.5.6 with snapshot rollback, and Linode Object Storage is a tested backend.
+summary: "DuckLake provider v0.2.0 now backs its claims: catalogs are certified to migrate from DuckDB 1.4.4 to 1.5.6 with snapshot rollback, and Linode Object Storage is a tested backend."
 ---
 
 The DuckLake provider can now make defensible claims about how your lakehouse catalog upgrades and where it can run — with the evidence to match.
