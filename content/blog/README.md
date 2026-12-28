@@ -137,6 +137,22 @@ Your blog content here...
 ![OpenEverest Dashboard](dashboard-screenshot.png)
 ```
 
+## Installing OpenEverest in a post
+
+Readers run a post's commands long after it is published, so pin every install to the release you tested with.
+
+- **OpenEverest 2.0.0 or later**: install the core chart from OCI, with `--version`. OCI needs no `helm repo add`:
+
+  ```bash
+  helm install openeverest oci://ghcr.io/openeverest/charts/openeverest --version <version> \
+    --namespace openeverest-system --create-namespace
+  ```
+
+  To list the releases, add the Helm repository `https://openeverest.io/openeverest`: `helm repo add openeverest https://openeverest.io/openeverest`, then `helm search repo openeverest/openeverest --versions`. Readers who already have a repository named `openeverest` for OpenEverest v1 (`https://openeverest.github.io/helm-charts/`) should pick another name, such as `openeverest-v2`, and must not run `helm repo add --force-update` on the old one: that would point their v1 upgrades at v2.
+- **OpenEverest 2 previews** (2.0.0-dev.1 to 2.0.0-dev.4, 2.0.0-alpha.1, 2.0.0-alpha.2) are only in `https://openeverest.github.io/helm-charts/`. Pin them with `--version` too, never `--devel` alone, which picks whichever preview sorts highest.
+- **OpenEverest 1.x** stays in `https://openeverest.github.io/helm-charts/`.
+- Pin provider and plugin charts to a release that works with the OpenEverest version you install.
+
 ## Slide decks
 
 A post can present its content as a horizontal deck of cards, one per screen, with the `deck` shortcodes. See `content/blog/openeverest-v2-alpha-1-in-six-cards/index.md` for a complete example.

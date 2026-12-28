@@ -187,10 +187,10 @@ You need a Kubernetes cluster and Helm. Install OpenEverest, then the TiDB provi
 
 ```bash
 helm repo add openeverest https://openeverest.github.io/helm-charts/
-helm install everest-core openeverest/openeverest --devel \
+helm install everest-core openeverest/openeverest --version 2.0.0-dev.4 \
   --namespace everest-system --create-namespace
 
-helm install provider-tidb oci://ghcr.io/openeverest/charts/provider-tidb \
+helm install provider-tidb oci://ghcr.io/openeverest/charts/provider-tidb --version 0.2.2 \
   --namespace everest-system
 ```
 
@@ -809,9 +809,9 @@ Everything here runs on any Kubernetes cluster with Helm, a default StorageClass
 
 ```bash
 helm repo add openeverest https://openeverest.github.io/helm-charts/
-helm install everest-core openeverest/openeverest --devel \
+helm install everest-core openeverest/openeverest --version 2.0.0-dev.4 \
   --namespace everest-system --create-namespace
-helm install provider-tidb oci://ghcr.io/openeverest/charts/provider-tidb \
+helm install provider-tidb oci://ghcr.io/openeverest/charts/provider-tidb --version 0.2.2 \
   --namespace everest-system
 ```
 
