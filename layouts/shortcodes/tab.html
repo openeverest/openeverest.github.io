@@ -1,0 +1,2 @@
+{{- /* One tab. Params: name. Inner: tab content. */ -}}
+{{- .Parent.Store.Add "tabs" (slice (dict "name" (.Get "name") "html" .Inner)) -}}

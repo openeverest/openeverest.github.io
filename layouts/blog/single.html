@@ -115,4 +115,39 @@
   mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
 </script>
 {{ end }}
+
+{{ if .Content | findRE `data-blog-tabs` }}
+<script>
+  document.querySelectorAll('[data-blog-tabs]').forEach(function (group) {
+    var tabs = Array.prototype.slice.call(group.querySelectorAll('[data-tab]'));
+    var panels = Array.prototype.slice.call(group.querySelectorAll('[data-panel]'));
+
+    function activate(index, moveFocus) {
+      tabs.forEach(function (tab, tabIndex) {
+        var active = tabIndex === index;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.tabIndex = active ? 0 : -1;
+        if (active && moveFocus) tab.focus();
+      });
+      panels.forEach(function (panel, panelIndex) {
+        panel.toggleAttribute('data-inactive', panelIndex !== index);
+      });
+    }
+
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener('click', function () { activate(index, false); });
+      tab.addEventListener('keydown', function (event) {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        if (event.key === 'Home') return activate(0, true);
+        if (event.key === 'End') return activate(tabs.length - 1, true);
+        var delta = event.key === 'ArrowRight' ? 1 : -1;
+        activate((index + delta + tabs.length) % tabs.length, true);
+      });
+    });
+
+    group.classList.add('is-js');
+  });
+</script>
+{{ end }}
 {{ end }}
