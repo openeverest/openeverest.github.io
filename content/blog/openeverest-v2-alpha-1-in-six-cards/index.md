@@ -283,7 +283,7 @@ p, role:auditor, namespaces, read-events, */*
 p, role:auditor, platform-events, read, *
 g, auditor, role:auditor
 {{< /deck/code >}}
-{{< deck/code name="Install plugin-audit" lang="sh" >}}
+{{< deck/code name="Install plugin-audit" lang="sh" note="The Secret is needed on 2.0.0 Alpha 1 and Alpha 2. On later releases, newer plugin-audit versions [use their own identity](https://github.com/solanicaio/plugin-audit#authentication) instead." >}}
 kubectl create secret generic audit-credentials -n everest-system \
   --from-file=username=./username --from-file=password=./password
 
