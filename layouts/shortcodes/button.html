@@ -1,0 +1,5 @@
+{{- /* A link styled as a button. Params: href, style ("primary" by default, or "secondary"). Inner: the label. Put several on consecutive lines for a row. */ -}}
+{{- $style := "bg-[#161641] text-white hover:bg-[#3A55A9] hover:text-white" -}}
+{{- if eq (.Get "style") "secondary" }}{{ $style = "bg-white text-[#161641] hover:bg-[#161641] hover:text-white" }}{{ end -}}
+<a href="{{ .Get "href" }}" class="mr-3 mb-3 inline-flex items-center rounded-lg border border-[#161641] px-6 py-3 font-semibold no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7790DE] {{ $style }}">{{ .Inner }}</a>
+{{- /**/ -}}

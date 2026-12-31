@@ -170,6 +170,27 @@ kind: Example
 
 Paste real output into `deck/term`. Readers reach a card directly with `#<id>`, and without JavaScript every card and example is still shown.
 
+## Persona cards
+
+To show what a topic means for different readers, use the `personas` shortcodes. They lay out one card per role in a grid. See `content/blog/openeverest-v2-stable/index.md` for an example.
+
+```text
+{{</* personas */>}}
+{{</* personas/card role="DBAs" title="…" art="dba.svg" link="https://…" linkText="…" */>}}
+Markdown text.
+{{</* /personas/card */>}}
+{{</* /personas */>}}
+```
+
+`art` is an optional image from the post's folder, shown at the top of the card.
+
+## Buttons
+
+```text
+{{</* button href="https://…" */>}}Get started{{</* /button */>}}
+{{</* button href="https://…" style="secondary" */>}}Learn more{{</* /button */>}}
+```
+
 ## Questions?
 
 If you have questions about contributing, please open an issue in the repository or reach out to the OpenEverest community.

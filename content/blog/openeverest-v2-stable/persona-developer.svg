@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" width="480" height="210" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="line" x1="0" y1="0" x2="480" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1486FF"/>
+      <stop offset="1" stop-color="#B8DBFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="210" fill="#161641"/>
+  <rect x="60" y="54" width="360" height="46" rx="6" stroke="#8E9BD6" stroke-width="1.5"/>
+  <rect x="72" y="46" width="94" height="16" fill="#161641"/>
+  <text x="78" y="58" font-size="12.5" fill="#8E9BD6">Display name</text>
+  <text x="78" y="84" font-size="17" fill="#fff">orders-db</text>
+  <path d="M157 69v18" stroke="#1486FF" stroke-width="2"/>
+  <text x="60" y="146" font-size="14" fill="#8E9BD6">Preset: medium</text>
+  <rect x="308" y="120" width="112" height="42" rx="21" fill="#1486FF"/>
+  <text x="364" y="146.500" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Create</text>
+  <path d="M396 148l5 27 7-8 11-1z" fill="#fff" stroke="#161641" stroke-width="2"/>
+</svg>

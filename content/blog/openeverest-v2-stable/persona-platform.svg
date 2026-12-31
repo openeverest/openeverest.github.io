@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" width="480" height="210" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="line" x1="0" y1="0" x2="480" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1486FF"/>
+      <stop offset="1" stop-color="#B8DBFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="210" fill="#161641"/>
+  <rect x="40" y="38" width="120" height="134" rx="8" stroke="#5A639B" stroke-width="1.5"/>
+  <path d="M76 106h48" stroke="#8E9BD6" stroke-width="8"/>
+  <path d="M76 89h48" stroke="#3C4478" stroke-dasharray="2 5" stroke-width="2"/>
+  <path d="M76 72h48" stroke="#3C4478" stroke-dasharray="2 5" stroke-width="2"/>
+  <text x="100" y="138" text-anchor="middle" font-size="16" font-weight="600" fill="#C5CCF0">small</text>
+  <text x="100" y="157" text-anchor="middle" font-size="12.5" fill="#8E9BD6">1 CPU, 4Gi</text>
+  <rect x="180" y="38" width="120" height="134" rx="8" stroke="#1486FF" stroke-width="2.5" fill="#1486FF" fill-opacity=".16"/>
+  <path d="M216 106h48" stroke="#B8DBFF" stroke-width="8"/>
+  <path d="M216 89h48" stroke="#B8DBFF" stroke-width="8"/>
+  <path d="M216 72h48" stroke="#3C4478" stroke-dasharray="2 5" stroke-width="2"/>
+  <text x="240" y="138" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">medium</text>
+  <text x="240" y="157" text-anchor="middle" font-size="12.5" fill="#B8DBFF">2 CPU, 8Gi</text>
+  <rect x="320" y="38" width="120" height="134" rx="8" stroke="#5A639B" stroke-width="1.5"/>
+  <path d="M356 106h48" stroke="#8E9BD6" stroke-width="8"/>
+  <path d="M356 89h48" stroke="#8E9BD6" stroke-width="8"/>
+  <path d="M356 72h48" stroke="#8E9BD6" stroke-width="8"/>
+  <text x="380" y="138" text-anchor="middle" font-size="16" font-weight="600" fill="#C5CCF0">large</text>
+  <text x="380" y="157" text-anchor="middle" font-size="12.5" fill="#8E9BD6">4 CPU, 16Gi</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" width="480" height="210" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="line" x1="0" y1="0" x2="480" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1486FF"/>
+      <stop offset="1" stop-color="#B8DBFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="210" fill="#161641"/>
+  <path d="M0 132h216" stroke="url(#line)" stroke-width="4"/>
+  <path d="M264 132h30l14 18 14-18h158" stroke="#5A639B" stroke-width="2.5" stroke-dasharray="2 8"/>
+  <circle cx="240" cy="132" r="24" stroke="#fff" stroke-width="2.5"/>
+  <path d="M234 123v18M246 123v18" stroke="#fff" stroke-width="4"/>
+  <path d="M240 96V82" stroke="#5A639B" stroke-width="1.5"/>
+  <rect x="122" y="40" width="236" height="42" rx="8" stroke="#5A639B" stroke-width="1.5"/>
+  <text x="240" y="66" text-anchor="middle" font-size="15" fill="#fff">Restart waits for approval</text>
+  <text x="40" y="174" font-size="13.5" fill="#B8DBFF">running</text>
+  <text x="308" y="174" text-anchor="middle" font-size="13.5" fill="#8E9BD6">restart</text>
+</svg>
