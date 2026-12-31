@@ -86,6 +86,11 @@
     @apply bg-gray-100 p-4 rounded-lg overflow-x-auto mb-6;
   }
   
+  /* Fenced blocks: drop the inline-code chip, which shows as marks at the first and last line. */
+  .prose pre code {
+    @apply bg-transparent p-0 rounded-none;
+  }
+  
   .prose blockquote {
     @apply border-l-4 border-gray-300 pl-4 italic my-6;
   }
