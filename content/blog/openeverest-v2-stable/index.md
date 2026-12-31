@@ -2,6 +2,8 @@
 title: "OpenEverest v2 is stable"
 date: 2026-12-31T20:00:00+03:00
 draft: false
+image:
+    url: v2-stable-cover.png
 authors:
   - spron-in
 tags:
