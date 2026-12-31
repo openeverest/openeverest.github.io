@@ -1,0 +1,11 @@
+{{- /* One card of a personas grid. Params: role, title, link, linkText. Inner: Markdown. */ -}}
+<section class="flex flex-col rounded-lg border border-gray-200 border-t-4 border-t-[#7790DE] bg-white p-6 shadow-sm">
+  <p class="mb-1 text-sm font-semibold text-[#405ab0]">{{ .Get "role" }}</p>
+  <h3 class="mt-0 mb-4 text-xl font-bold leading-snug text-[#161641]">{{ .Get "title" }}</h3>
+  <div class="grow text-base leading-relaxed text-gray-700 [&_li]:mb-3 [&_ul]:m-0 [&_ul]:list-none [&_ul]:p-0 [&_strong]:text-[#161641]">
+    {{- .Inner | .Page.RenderString (dict "display" "block") -}}
+  </div>
+  {{- with .Get "link" }}
+  <a href="{{ . }}" class="mt-2 text-base font-medium text-[#405ab0] underline underline-offset-4 hover:text-[#161641]">{{ $.Get "linkText" }}</a>
+  {{- end }}
+</section>
