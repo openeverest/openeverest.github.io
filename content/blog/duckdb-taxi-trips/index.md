@@ -1,11 +1,7 @@
 ---
 title: "7.4 Million Taxi Trips in DuckDB on Kubernetes"
-date: 2026-12-22T12:00:00+03:00
-# Publish only after:
-# - an OpenEverest release whose bundled Extension Hub has solutions
-# - the Hub lists plugin-duckdb 0.1.8 or later
-# Screenshots and numbers are from plugin-duckdb 0.1.8.
-draft: true
+date: 2026-12-31T12:00:00+03:00
+draft: false
 image:
   url: images/join.png
   attribution:
@@ -29,10 +25,14 @@ scheduled job, including what it does not do yet.
 
 ## What you need
 
-- A Kubernetes cluster with OpenEverest. We used three 4 vCPU, 8 GB nodes on
-  Linode Kubernetes Engine.
-- The **DuckDB Analytics** solution from the Extension Hub. It installs the
-  PostgreSQL and DuckLake providers and the DuckDB and User Management plugins.
+- A Kubernetes cluster with
+  [OpenEverest 2.0.0](https://openeverest.io/docs/2.0/quick-install/). We used three
+  4 vCPU, 8 GB nodes on Linode Kubernetes Engine.
+- [cert-manager](https://cert-manager.io/docs/installation/helm/), which the
+  PostgreSQL provider needs.
+- The **DuckDB Analytics** solution from the Plugin Hub. In the install plan,
+  pick **PostgreSQL (CNPG)** as the catalog. The solution installs it with the
+  DuckLake provider and the DuckDB and User Management plugins.
 - A PostgreSQL Instance for the lake's catalog, and an S3 bucket added as a
   `BackupStorage` in the same namespace.
 
@@ -96,7 +96,7 @@ LIMIT 10;
 
 ![The ten busiest pickup zones in the DuckDB Explorer](images/join.png)
 
-It returned in about 3 seconds. The Upper East Side South had the
+It took about 9 seconds the first time and about 4 after that. The Upper East Side South had the
 most pickups, 328,973. JFK Airport is the outlier on price: an average of 57.24
 dollars, against 15 to 19 in the busy Manhattan zones.
 
@@ -151,6 +151,8 @@ and a failed run shows its error there.
 
 ## What it does not do yet
 
+- **Production use.** The DuckLake provider and the DuckDB and User Management
+  plugins are alpha.
 - **A scheduled job** runs one SQL statement. There are no multi-step pipelines.
 - **Connecting from your laptop** is off by default. An administrator has to
   enable the client API ingress with a host name and TLS.
